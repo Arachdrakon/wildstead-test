@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>Wildstead · Plant Growth Work Bench 8.4 · Test</title>
+<meta name="robots" content="noindex,nofollow"><title>Wildstead · Plant Growth Work Bench 8.5 · Test</title>
 <style>
 *{box-sizing:border-box} [hidden]{display:none!important}
 :root{--moss:#164b39;--ink:#19392d;--mint:#e8f0df;--hair:#dbe2d7;--paper:#fffffa;--muted:#547061;--accent:#bc542b;--mono:ui-monospace,Consolas,monospace}
@@ -102,59 +102,12 @@ body.widePage{overflow:hidden}
  .wide.quiet>#scene{min-height:110px}
 }
 #previewTag{position:absolute;top:43px;left:12px;background:#163e30df;color:#eef6e6;font-size:10px;padding:3px 6px;border-radius:4px;pointer-events:none}
-#modal.recordMode{width:min(1060px,96vw);padding:clamp(12px,2.1vw,24px);max-width:96vw;max-height:94vh;max-height:94dvh;overscroll-behavior:contain}
-.recordMode #heading{font:normal clamp(23px,2.3vw,31px)/1.1 Georgia,serif}
-.recordMode #body,.readingRoom{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-.recordSwitch,.recordTools,.recordFooter{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.recordSwitch button{font-weight:600}.recordSwitch .saveRecord{margin-left:auto;color:var(--moss);font-weight:500}
-.recordTools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.84fr) auto}
-.recordTools input,.recordTools select{width:100%;height:39px;background:white}
-.recordCount,.recordFooter{color:#436555;font-size:12px}
-.recordFooter{justify-content:space-between}
-.recordSheet{background:#f3f6f0;border:1px solid var(--hair);border-radius:11px;overflow:auto;overscroll-behavior:contain;padding:clamp(12px,2vw,24px);height:clamp(200px,calc(92vh - 275px),740px);height:clamp(200px,calc(92dvh - 275px),740px);scrollbar-gutter:stable;line-height:1.55;overflow-wrap:anywhere}
-.recordChapter{max-width:88ch;margin:auto}.recordChapter+.recordChapter{margin-top:30px}
-.recordChapter h3{font:normal clamp(21px,2vw,27px)/1.2 Georgia,serif;color:#143d2f;border-bottom:1px solid #bdcebe;padding:0 0 10px}
-.recordChapter h4{font-size:16px;margin:21px 0 7px}.recordChapter p{margin:11px 0}
-.recordChapter .recordJump,.recordCode{color:#1b503d;font:600 12px var(--mono);letter-spacing:.015em}
-.recordChapter .recordJump{display:inline;padding:1px 5px;background:#fff;border:1px solid #adbfad;border-radius:4px;text-decoration:underline;text-underline-offset:2px}
-.recordChapter .recordJump:hover{background:#ddecd5}.recordChapter .studyLink{text-underline-offset:3px}
-.recordCard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 16px;margin:10px 0;padding:14px 16px;border:1px solid #d5dfd4;background:#fffffc;border-radius:9px;font-size:13px}
-.recordCard .recordKey{font-size:15px;color:#11452f;font-weight:650;grid-column:1/-1}
-.recordMeta{color:#516c5e;font-weight:650;font-size:12px;margin-bottom:3px}
-.recordCard .recordCell:nth-child(2):nth-last-child(3){grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;color:#506455}
-.recordCard .recordCell:only-child{grid-column:1/-1}
-.recordKey .recordCode{font-size:14px}
-@media(min-width:841px) and (max-width:1290px){#appHeader .wrap{gap:6px}#appHeader button{font-size:12px;padding-inline:7px}#appHeader .brand{padding-left:9px;margin-left:1px}}
-@media(max-width:650px){
- .recordCard{grid-template-columns:minmax(0,1fr);padding:11px 13px}.recordTools{grid-template-columns:minmax(0,1fr) auto}.recordTools input{grid-column:1/-1;font-size:16px}
- .recordSwitch{gap:5px}.recordSwitch button{padding:7px;font-size:12px}.recordSwitch .saveRecord{margin-left:0}
- .recordFooter{gap:1px 12px}.recordMode #body,.readingRoom{gap:7px}.recordSheet{height:clamp(180px,calc(92vh - 323px),640px);height:clamp(180px,calc(92dvh - 323px),640px)}
-}
-@media(min-width:651px){
- .recordCard[data-stages]{grid-template-columns:repeat(3,minmax(0,1fr))}
- .recordCard[data-stages] .recordCell:nth-child(2):nth-last-child(3){display:block;grid-column:auto;color:inherit}
-}
-@media(max-height:540px){
- #modal.recordMode{max-height:98vh;max-height:98dvh;padding:8px 12px}
- .recordMode #body,.readingRoom,.recordMode>.stack{gap:5px}
- .recordMode #heading{font-size:20px}
- .recordMode button{font-size:12px;padding:5px 7px}
- .recordTools input,.recordTools select{height:32px;padding:4px 6px}
- .recordTools{grid-template-columns:minmax(0,1fr) minmax(0,.84fr) auto;gap:4px}
- .recordTools input{grid-column:auto}
- .recordFooter,.recordCount{font-size:11px}
- .recordSheet{height:clamp(135px,calc(96vh - 190px),335px);height:clamp(135px,calc(96dvh - 190px),335px);padding:10px 12px}
-}
-.recordSwitch button.on:hover{background:var(--moss);color:white}
-.recordTools select{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .organCard{padding:10px 12px;border:1px solid #c9dbc6;background:#f3f7ef;border-radius:12px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;overflow-wrap:anywhere}
 .organCard .row{font-size:12px;gap:5px}.organCard details{border-top:1px solid #d5e0d1;padding-top:5px;font-size:12px}.organCard details>*+*{margin-top:8px}
 .organStates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}.organStates button{font-size:11px;padding:5px 2px}
 button.danger{color:#8f3920;border-color:#deb69c}button.danger:hover{background:#ffede1}
 
 @media(min-width:841px) and (max-width:1040px){#appHeader .grow{display:none}#appHeader .brand{flex:1 1 60%}}
-.recordChapter h4{scroll-margin:12px}.recordChapter a.studyLink{overflow-wrap:anywhere}
-.recordChapter h4:not(:first-of-type){border-top:1px solid #d5e0d1;padding-top:14px}
 .stressKey{display:block;color:#924536;font-size:10px;font-weight:600}
 .stressKey::before{display:inline-block;content:"";width:7px;height:7px;border-radius:2px;background:#e68770;margin-right:4px}
 #soil{accent-color:var(--moss);padding:0;min-height:0}#soilValue{font-size:11px;min-width:28px;font-variant-numeric:tabular-nums}
@@ -163,8 +116,70 @@ button.danger{color:#8f3920;border-color:#deb69c}button.danger:hover{background:
 .ruleList p,.stack details p{overflow-wrap:anywhere}
 canvas.rulePreview{min-height:0;height:auto;max-height:112px;width:100%;border-radius:10px;cursor:default;touch-action:auto}
 
+#tabs{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
+#tabs button{grid-column:span 2;padding:7px 0;font-size:12px;line-height:1.3}
+#tabs button:nth-child(n+6){grid-column:span 5;font-weight:600;background:#ffffffa8;border-color:#dbe4d9}
+#tabs button:nth-child(n+6):hover{background:#dce9d7}
+#tabs button:nth-child(n+6).on{background:var(--moss);border-color:var(--moss);color:white}
+#tabs button:nth-child(6):last-child{grid-column:1/-1}
+.handbook{min-width:0;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.handbook .bookName{font:normal 25px/1.15 Georgia,serif;letter-spacing:-.4px}
+.bookIntro{display:grid;gap:7px}.bookIntro>p,.bookHelp p{color:#456050}
+.bookTotal,.bookId{font:600 12px/1.35 var(--mono);color:#20583e;background:#e6f1e4;padding:3px 7px;border-radius:5px}
+.bookHelp{border:0;padding:0}.bookHelp summary{color:#266043;font-size:13px}
+.bookHelp p{margin:8px 0}.bookHelp[open]{border-left:2px solid #a6c4ac;padding-left:12px}
+.lookupTools{display:grid;gap:7px;background:var(--paper);padding:11px 0 7px;border-bottom:1px solid #c1d5c6;position:sticky;top:0;z-index:2}
+.bookFind{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}
+.bookFind input,.lookupTools select{width:100%;font-size:13px;padding:8px 7px}
+.lookupTools .two{gap:7px}.bookCount{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.bookItem{padding:14px 0;border-bottom:1px solid var(--hair);display:grid;gap:5px}
+.bookItem h4{display:flex;align-items:baseline;gap:9px;font-size:15px;line-height:1.35}
+.bookId{white-space:nowrap;align-self:start;margin-top:1px}
+.bookMeta{display:flex;justify-content:space-between;align-items:baseline;gap:2px 8px;flex-wrap:wrap;font-size:12px;color:#506553}
+.bookMeta strong{color:#863c1a;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.bookItem p{color:#2c463b}.entries>.note{margin-top:12px}
+@media(min-width:1060px){.lookupTools{top:-17px}}
+@media(max-height:550px){.lookupTools{position:static}}
+@media(max-width:1059px){#appSide{overflow:visible}.bookFind input{font-size:16px}}
+@media(max-width:365px){#tabs button{font-size:11px}}
+@media(min-width:1060px) and (min-height:670px){
+ #appSide.hasBook{display:flex;flex-direction:column;overflow:hidden}
+ #appSide.hasBook>#side{min-height:0;display:block;overflow:auto;scrollbar-width:thin;padding-right:6px;scroll-padding-top:126px}
+ #appSide.hasBook>.stack:first-child,#appSide.hasBook>#tabs{flex:none}
+ .lookupTools{top:0}
+}
+@media(max-width:1059px) and (min-height:551px){
+ .hasBook #tabs{position:sticky;top:0;z-index:3;box-shadow:0 -8px var(--paper)}
+ .hasBook .lookupTools{top:68px;scroll-margin-top:68px}
+}
+
+.reviewBook{display:grid;gap:12px}
+.reviewFlow{margin:0;min-width:0;--path:#668e79;--shade:#f0f5eb}
+.flowStep{padding:10px 12px;border:1px solid #cbdccc;border-radius:10px;background:var(--shade)}
+.flowHead{display:flex;gap:9px;align-items:center;font-size:14px;line-height:1.3}
+.stepIndex{font:600 12px/22px var(--mono);text-align:center;flex:none;width:22px;border-radius:50%;color:#fff;background:#245c47}
+.flowStep p{margin-top:5px;font-size:12.5px;line-height:1.45;color:#354f43}
+.flowArrow{height:20px;position:relative}
+.flowArrow:before,.flowArrow:after{content:"";position:absolute;left:50%;transform:translateX(-50%)}
+.flowArrow:before{width:2px;top:0;bottom:6px;background:var(--path)}
+.flowArrow:after{bottom:1px;border:5px solid transparent;border-top:7px solid var(--path);border-bottom:0}
+.reviewRoles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:14px 0}
+.reviewRole{background:#e2f0e9;border-radius:8px;position:relative;text-align:center;padding:9px 3px;color:#224e41;font-size:11.5px;line-height:1.4}
+.reviewRole strong{display:block;font-size:12px;margin-bottom:3px}
+.reviewRole:before,.reviewRole:after{content:"";position:absolute;left:50%;margin-left:-1px;width:2px;height:14px;background:var(--path)}
+.reviewRole:before{bottom:100%}.reviewRole:after{top:100%}
+.reviewDecision{background:#1b503e;padding:9px 11px;text-align:center;color:#fff;border-radius:8px;font-size:13px}
+.reviewFork{margin:0 0 0 12px;padding:9px 0 0 15px;border-left:2px solid var(--path);display:grid;gap:6px}
+.reviewExit{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px;align-items:center;border-radius:7px;background:#f4f4eb;padding:8px 10px;font-size:12px;line-height:1.4}
+.reviewExit:before{content:"";height:2px;background:var(--path);width:15px;position:absolute;right:100%;top:50%}
+.reviewExit:first-child{color:#7b361f;background:#faede1}.reviewExit:last-child{background:#e3f0e5}
+.reviewExit:last-child:after{content:"";position:absolute;top:calc(50% + 2px);bottom:0;left:-18px;width:4px;background:var(--paper)}
+.reviewFlow figcaption{font-size:12px;color:#4b6557;margin:11px 1px 5px}
+.reviewBook>.bookHelp{border-top:1px solid var(--hair);padding-top:10px}
+@media(max-width:375px){.reviewExit{grid-template-columns:1fr;gap:2px}.reviewRole{font-size:11px}}
+
 </style></head>
-<body><header id="appHeader"><div class="wrap"><svg width="30" height="32" viewBox="0 0 30 32" fill="none" stroke="#d3da8b" stroke-width="1.7" aria-hidden="true"><path d="M15 31V4m0 14L3 9m12 13 12-10M15 13Q3 13 3 2Q15 1 15 13M15 17Q28 17 28 5Q15 5 15 17M4 31l11-6 10 6"/></svg><h1>Wildstead</h1><span class="brand">Plant Growth Work Bench · 8.4 · Test</span><div class="grow"></div><button id="guide">Field guide</button><button id="copy">Copy genome</button><button id="paste">Paste genome</button><button id="save">Save</button><button id="open">Open</button><input id="file" type="file" accept=".json,.txt" hidden></div></header>
+<body><header id="appHeader"><div class="wrap"><svg width="30" height="32" viewBox="0 0 30 32" fill="none" stroke="#d3da8b" stroke-width="1.7" aria-hidden="true"><path d="M15 31V4m0 14L3 9m12 13 12-10M15 13Q3 13 3 2Q15 1 15 13M15 17Q28 17 28 5Q15 5 15 17M4 31l11-6 10 6"/></svg><h1>Wildstead</h1><span class="brand">Plant Growth Work Bench · 8.5 · Test</span><div class="grow"></div><button id="guide">Field guide</button><button id="copy">Copy genome</button><button id="paste">Paste genome</button><button id="save">Save</button><button id="open">Open</button><input id="file" type="file" accept=".json,.txt" hidden></div></header>
 <main><div class="stack">
 <section class="panel" id="workbench" aria-label="Plant viewer">
 <div class="split inset" id="plantInfo"><div><h2 id="name"></h2><p id="subtitle" class="small"></p></div><strong id="status"></strong></div>
@@ -191,7 +206,7 @@ canvas.rulePreview{min-height:0;height:auto;max-height:112px;width:100%;border-r
 </div>
 <aside class="stack" id="appSide">
 <div class="stack" style="gap:6px"><div class="split"><label for="profile" class="label">Starter collection</label><button class="flat smallbtn" id="reset">Reset plant</button></div><select id="profile"></select><div class="split"><span class="small" id="habitat"></span><div class="row"><button id="cycles" class="smallbtn">Cycles</button><button class="smallbtn" id="restore">Restore habitat</button></div></div></div>
-<nav id="tabs"></nav>
+<nav id="tabs" aria-label="Work Bench sections"></nav>
 <section id="side" class="stack"></section>
 </aside></main>
 <dialog id="modal" aria-labelledby="heading"><div class="stack"><div class="split"><h2 id="heading"></h2><button id="close">Close</button></div><div class="stack" id="body"></div><div class="note warn" id="problem" hidden></div></div></dialog>
@@ -4190,7 +4205,7 @@ let selectedBirth=null;
 let idx,p,original,s,model,reference=null,lineage=null,events=[],selected=-1,tab=0,playing=false,timer,hiddenPrograms=new Set(),lastHit,raf=0;
 let draftOwner=null,seedDraft,editStage=2,group=1,fieldId='',draft,worldDraft,runs=null,busy=false,abort=false;
 let rate=.05,mutationSeed=6,partner='clone',pollen=null;
-const side=$('side'),tabs=['Growth','Traits','Habitat','Breed','Inspect'];
+const side=$('side'),tabs=['Growth','Traits','Habitat','Breed','Inspect','L-System','Review Process'];
 const stageButtons=STAGES.map((x,k)=>button(x,()=>{seek(checkpoints[k]);if(tab===1){editStage=k;editor()}}));
 $('stages').append(...stageButtons);
 const tabButtons=tabs.map((x,k)=>button(x,()=>switchTab(k)));$('tabs').append(...tabButtons);
@@ -4198,16 +4213,24 @@ starters.forEach((v,i)=>option($('profile'),i,v.name));option($('profile'),-1,'I
 for(const cm of [1,2,3,4,5,6,7,8,9,10,20,30,40,50,60,70,80,90,100])option($('cm'),cm,cm+' cm');
 $('cm').value='1';
 function showTab(){
- tabButtons.forEach((b,i)=>b.classList.toggle('on',i===tab));
+ $('appSide').classList.toggle('hasBook',tab>=5);
+ tabButtons.forEach((b,i)=>{b.classList.toggle('on',i===tab);b.setAttribute('aria-pressed',String(i===tab))});
  side.replaceChildren();
- [summary,editor,habitat,breed,inspect][tab]()
+ [summary,editor,habitat,breed,inspect,catalogue,reviewProcess][tab]()
 }
+let guideFromEditor=false;
 function switchTab(k){
+ const wasGuide=tab>=5,aside=$('appSide');
+ if(k>=5&&!wasGuide)guideFromEditor=tab===1;
  batchJob=null;tab=k;
- if(draftOwner!==p){
-  draftOwner=p;group=1;fieldId="";draft=copy(p);worldDraft=copy(p.world);seedDraft=p.seed;editStage=s.stage
- }else if(k===1&&JSON.stringify(draft.chromosomes)===JSON.stringify(p.chromosomes))editStage=s.stage;
- showTab()
+ if(wasGuide||k>=5){aside.scrollTop=0;side.scrollTop=0}
+ if(k<5){
+  if(draftOwner!==p){
+   draftOwner=p;group=1;fieldId="";draft=copy(p);worldDraft=copy(p.world);seedDraft=p.seed;editStage=s.stage
+  }else if(k===1&&!(wasGuide&&guideFromEditor)&&JSON.stringify(draft.chromosomes)===JSON.stringify(p.chromosomes))editStage=s.stage
+ }
+ showTab();
+ if((wasGuide||k>=5)&&aside.getBoundingClientRect().top<0&&side.getBoundingClientRect().top<70)aside.scrollIntoView({block:'start'})
 }
 function visible(state){
  const flags=state.U.map((u,i)=>i>0&&(i<3||!hiddenPrograms.has(u.org)));flags[2]=$('roots').checked;
@@ -4986,7 +5009,7 @@ function editor(){
  if(order.length>=MAX_PROGRAMS)side.append(note('This genome is at its '+MAX_PROGRAMS+' program limit. Delete a program to make room.'));
  side.append(field('Trait ID and name',pick));
  const unit=f.unit==='%'||f.unit==='°'?f.unit:' '+f.unit;
- side.append(split(title(f.label),small(f.min+' – '+f.max+unit)));
+ side.append(split(title(f.label),small(f.min+' – '+f.max+unit)),button('Look up #'+appliedId(f)+' in L-System',()=>lookupTrait(appliedId(f)),'smallbtn flat'));
  if(f.desc)side.append(small(f.desc));
  if(circular(f))side.append(small('Decimal degrees · 360° wraps to 0°. Copies with equal dominance meet along the shorter arc. Exactly opposite angles use the numerical midpoint after wrapping.'));
  if(Object.hasOwn(active,f.id)){
@@ -5541,6 +5564,325 @@ function groveTest(){
  project()
 }
 
+// Names, identifiers, limits and units come from the engine. A program
+// reuses the same field identifiers on each chromosome and at each stage.
+const guideGroups=['Development','Shoots','Roots','Organs','Growth rules'];
+function explainField(f){
+ const {key,group:g}=f;
+ const tint=/^([cmd])([012])$/.exec(key);
+ if(tint||/^wood[RGB]$/.test(key)){
+  const channel=tint?+tint[2]:'RGB'.indexOf(key.slice(-1));
+  const hue=['red','green','blue'][channel];
+  const subject=['stems and roots','shoots','roots','organs'][g];
+  const phase=g===0?'during drying, final decline or loss of a shaded branch':{c:'when new',m:'after the pigment change',d:'as they dry'}[tint[1]];
+  return 'Sets the '+hue+' component of '+subject+' '+phase+'. Use 0 for none of this colour or 255 for its full strength. The three channels mix together.'
+ }
+ if(g===0)return ({
+  days:'How long this stage lasts. The seedling has 4 growth intervals, the juvenile 12 and the adult 24 to its checkpoint. Adults can keep growing beyond that point.',
+  rate:'How quickly shoots and roots extend. At 100% the plant uses its usual pace. At 0% extension stops, but the plant still has to maintain living tissue.',
+  cold:'Below this air temperature cold begins to limit growth. A lower setting allows colder weather.',
+  heat:'Above this air temperature heat begins to limit growth. A higher setting allows hotter weather.',
+  dry:'How well the plant uses dry soil. Higher values allow it to draw enough water from drier ground.',
+  wet:'How well roots cope with very wet soil. A higher value delays the loss of water uptake caused by too little oxygen.',
+  shade:'Helps the whole plant use dim light. Higher values mean it needs less light. For shade on one branch, see 1331 and 1332.',
+  light:'The light level above which bright conditions start to reduce the benefit of sunlight. Higher values let the plant tolerate stronger sun.',
+  ph:'The centre of the preferred soil acidity range. A pH of 7 is neutral. Lower numbers mean more acidic soil.',
+  band:'How far soil pH can move either side of Preferred pH before nutrient uptake suffers. A centre of 6 with a tolerance of 1 covers pH 5 to 7.',
+  need:'How much mineral supply is needed for full growth. A high demand makes poor soil more limiting.',
+  cost:'How much stored food goes into keeping the plant alive. Higher values leave less for growth.',
+  store:'How much water and food the plant can hold in reserve. Larger stores help it get through shortages. This also sets its starting water supply.',
+  repair:'How quickly the effects of injury wear off. A high value helps recovery. A replacement shoot still needs a living growing point.',
+  strength:'The wind level the plant can withstand before wind starts damaging its health. For the shape of a bent branch, see Branch arc.',
+  seed:'Sets the food available at germination. In adults it scales the resources invested in reproduction.',
+  fertile:'Potential reproductive output in 24 adult growth intervals under favourable conditions. The result estimates investment and cannot tell you how many seeds will germinate.',
+  life:'Days from the start of adulthood until scheduled death. Set 0 for no age limit. Either kind of plant can die from stress or injury.',
+  retain:'Chance that a shoot node without a new fork keeps a sleeping bud. It may make a replacement shoot later. Zero or absence prevents new buds of this kind.',
+  persist:'How long a sleeping bud can survive after it forms. Zero gives it no time. If omitted it can last as long as the part carrying it.',
+  release:'How ready a sleeping bud must be to grow after tip loss. A high setting requires better conditions. If omitted, shoot Bud activation controls the chance instead.',
+  renew:'Chance of keeping a spare bud at the base when the plant first grows. It can replace a lost crown. Zero or absence prevents this bud.',
+  mutation:'Scales this parent’s mutation probability per bit in Breed. Only the adult setting applies. At 50%, a laboratory rate of 2% becomes 1%.',
+  seedStart:'How far through the adult growth period the plant must get before it can invest in reproduction. Zero allows investment from adult entry.',
+  upright:'For organs that start on shoots, shifts their direction from the shoot toward vertical. At 100%, 0° points straight up. An organ can override this with 1324.',
+  noise:'How much changing the growth seed can alter development, including direction and bud choices. At 0% the same inherited settings give repeatable choices across seeds.',
+  restTemp:'With seasons on, cold slows extension and reduces upkeep. Growth returns over the 5 °C above this setting. Omit for no seasonal rest response.',
+  dryDays:'Time for stems and roots to dry after death. An organ with its own fading time can dry at a different speed.',
+  standing:'How long the last shoot remains after death. Fine tips normally disappear first. Zero removes shoots immediately. If omitted the plant uses Withering time when set.',
+  buried:'How long the last root remains after death. Roots and shoots can disappear at different rates. Zero removes roots immediately. If omitted, Withering time applies when set.',
+  decline:'Time spent changing stem and root colours before scheduled death. Only affects plants with a positive Adult lifespan.',
+  needsSource:'When on, the adult needs a qualifying Propagule source during the growth interval, even if the last marked program has been removed.'
+ })[key];
+ if(g===1||g===2){
+  const root=g===2,part=root?'root':'shoot',pole=root?'down':'up';
+  return ({
+   length:'The length a main '+part+' aims for by the stage checkpoint. It is measured along the path. Curves and poor conditions can reduce the actual '+(root?'depth.':'height.'),
+   width:'Target thickness across the base of a main '+part+'. Support needs and taper also affect the final shape.',
+   count:'Number of main '+part+'s requested at the base. Increasing it at a stage change can add more. Lowering it leaves existing ones in place.',
+   angle:'Starting angle of a main '+part+'. At 0° it points straight '+pole+', at 90° it starts sideways.',
+   target:'Direction a main '+part+' tends toward as it grows. Measure from straight '+pole+'. Orientation response sets how fast it turns.',
+   bend:'How strongly a main '+part+' corrects its direction toward Target tilt on each new stretch. Zero leaves out this correction.',
+   jitter:'How far new growth can vary from its usual direction. Developmental randomness controls how much of that variation appears.',
+   order:'How many levels of side growth are allowed. A main '+part+' is level 0. Its side branches are level 1, their branches level 2, and so on. Half levels round up.',
+   start:'Where side branching may begin along a parent '+part+', measured as a share of its target length. Zero allows the first eligible joint.',
+   end:'Last position that can start a side branch, measured against the parent’s target length. A value below Branch start leaves no eligible stretch.',
+   every:'How many nodes separate possible groups of branches on one '+part+'. A node is a joint where growth can start. Spacing does not change the angle turned per group.',
+   copies:'How many side tips the parent tries to start together at one eligible joint. Two start opposite each other. Activation or lack of space can leave gaps.',
+   chance:'Chance that each potential side tip starts growing.'+(root?'':' Also used for sleeping buds when Release threshold is absent.'),
+   turn:'How far the next eligible group turns around this '+part+'. Empty groups still count. With two opposite tips, 90° makes a cross and 180° swaps the two positions.',
+   depart:'The angle between a new side '+part+' and its parent. At 0° they point the same way. At 90° they meet at a right angle.',
+   incline:'The direction a side '+part+' tends toward after leaving its parent. Zero points straight '+pole+'. Branch steering sets how quickly it turns.',
+   curve:'How strongly each side '+part+' turns toward Branch tilt as it extends. Low values keep it closer to the direction it started in.',
+   ratio:'Sets the target length of a side '+part+' as a percentage of its parent’s target. At 50% the starting target is half as long.',
+   thin:'Sets the base diameter of a side '+part+' relative to its parent’s base. At 50% the starting diameter is half as large.',
+   fall:'Makes side growth shorter the nearer it starts to the parent’s tip. At zero there is no shortening from position.',
+   taper:'Makes a '+part+' narrower toward its tip. Higher values produce a stronger change from the thick base to the thin end.',
+   collar:'Extra thickness at a junction where a '+part+' joins its support. Higher values make the base flare more.',
+   touch:'How many alternative directions a growing tip tries when blocked. Even at zero it tries its original direction.',
+   bias:root?'Adds a sideways turn along the X axis based on soil water relative to 50%. Negative values reverse the turn. The model uses one water reading for the habitat.':'Steers growth sideways along the habitat’s Light slope. Positive values follow the slope and negative values reverse the response. A flat light slope gives no turn.',
+   capture:root?'How effectively living roots take up water. The root system must still be large enough for the shoots it supplies.':'How much light the stems themselves can use to make food. This matters when there are few leaf-like organs.',
+   offset:'Starting direction around the base or parent '+part+' for a new group sequence. Divergence turns later groups. A stage change keeps an existing sequence going.',
+   swirl:'Rotates the direction of growth around the vertical axis at each step. Opposite signs wind in opposite directions.',
+   swell:'How strongly the '+part+' thickens to support the weight it carries and resist wind.',
+   age:'Days for new '+part+' tissue to change from its new colour to its mature colour. Set the two colours with their red, green and blue values.',
+   reduce:'Reduces the number of tips in each fork as branching levels increase. At 50%, each deeper level tries roughly half as many tips per group.',
+   carry:'Carries a share of the shoot’s existing base thickness into new growth before tapering. Zero lets length determine this part of sizing.',
+   surface:'Steers growing shoot tips along the local ground surface. High values keep a runner close to the soil even on slopes.',
+   stopAt:'Stops extension after this share of the growth stage. At 50% the shoot can finish halfway through. Zero removes this deadline.',
+   cadence:'After the adult checkpoint, how often a side shoot gets a chance to extend. One allows every interval. Omitted means every sixth interval.',
+   arch:'Changes the bend most strongly at the middle of a side shoot. Positive angles pull it down and negative angles lift it.',
+   tipLift:'Tilts the outer third of a side shoot toward the sky. A negative angle makes the end hang down.',
+   secondary:'Adds this much tilt away from upright for each branching level after the first. Negative values bring finer branches closer to upright.',
+   shade:'Minimum share of overhead light a side shoot needs. Below it, time in shade builds up. Zero turns off this local effect.',
+   shadeTime:'How many days of low local light a side shoot can tolerate before it loses its organs. Brighter periods allow recovery. Requires Light threshold above zero. If omitted, the limit is 365 days.',
+   breakDelay:'How long a bare, shaded side shoot remains before it and the branches it carries detach. If omitted there is no extra delay.',
+   run:'Limits the number of stretches between joints on a first-level side '+part+'. Divide by branching level for finer ones. Zero lets resources and length set the limit.',
+   loadShare:'How much thickness the main roots add to support the shoots. Zero removes this link. If omitted they use full support.',
+   bulge:'Maximum width of a swelling near the base of a main root. It needs a positive Storage length. The swelling changes shape without adding food reserves.',
+   span:'How far a swollen area extends along a main root. Set both this and Storage diameter above zero to see it.'
+  })[key]
+ }
+ if(g===3)return ({
+  length:'Base length of a simple organ, including the stalk. In a compound organ it sets the scale of the central rib and its leaflets. The tip can reach farther.',
+  width:'Target width across the broadest part of the organ. A very small width compared with length gives a needle-like shape.',
+  thick:'Thickness as a share of width. Low values make a thin blade. Above 92% the body is treated as solid and rounded.',
+  start:'Where this organ may first grow along a shoot. Measure from the base as a percentage of the shoot’s current length.',
+  end:'Furthest place along a shoot where this organ may start. At 100% the tip is in the allowed zone.',
+  min:'Lowest branching level allowed to carry this organ directly. Level 0 includes main stems. Level 1 starts on side branches.',
+  max:'Highest branching level allowed to carry this organ directly. Setting both limits to 0 restricts it to main stems.',
+  every:'Spacing in joints between direct attachment sites on one shoot. Terminal bias can admit a tip early. An organ growing on another organ uses a growth rule instead.',
+  count:'Number of organs requested together at one site. They can form a ring, spread along the shoot or sit in a flat group.',
+  chance:'Chance that an eligible group actually starts. At 0% even a well-placed group stays empty. At 100% other growth requirements still apply.',
+  tip:'Favours the growing tip by reducing births elsewhere. At 100% only tips can start this program directly. At 0% there is no tip preference.',
+  angle:'Angle at which an organ leaves its support. At 0° it follows the support’s direction. At 90° it sticks out sideways. Organ verticality can change this reference.',
+  turn:'How far the next site turns around the same shoot or parent organ. A ring advances once. With Site spread, each position advances separately. Reused positions keep their angles.',
+  phase:'Starting direction around a new support. Divergence advances it at later sites. Existing sequences continue through a stage change.',
+  arc:'How far the blade curves along its length. Positive angles bend away from the support’s direction. A straight blade has no arc.',
+  base:'Width at the start of the blade as a share of its full width. Low values make a narrow base and high values a broad one.',
+  endWidth:'Width at the far end of the blade as a share of its full width. Low values give a fine point. Higher values produce a broader tip.',
+  waist:'Where the blade reaches full width along its length. Values below 50% put the widest point closer to its base.',
+  round:'Controls how fully the sides fill out between the ends and the widest point. Higher values produce fuller, rounder edges.',
+  lobes:'How many times the outline bulges and narrows. Increase Lobe depth to make the divisions visible.',
+  depth:'How deeply the outline dips between lobes. Zero smooths out these cuts. Use with Lobe count.',
+  fan:'Spreads a single blade out like a hand fan. Below 1° the blade follows a long central line. For several separate organs in a plane, see 1336.',
+  stalk:'Share of the total length used by the narrow stalk before the wider body begins. In a compound organ this shifts where the side leaflets begin along the central rib.',
+  pairs:'Number of opposing leaflet pairs on one central rib. Two pairs make four side leaflets and one at the end. Zero gives one undivided organ.',
+  spread:'Angle between each side leaflet and the central rib. At 90° the leaflets point out to the sides. Requires Leaflet pairs.',
+  size:'Size of an individual leaflet relative to the whole compound organ. At 50% it uses half the main length and width. Requires Leaflet pairs.',
+  capture:'How much the organ’s surface contributes to making food from light. At zero the organ can still grow, but it does not collect light.',
+  age:'Time from the new colour to the mature colour. This can also affect how quickly an organ grows when Filling time is zero.',
+  begin:'Earliest point in this plant stage when the program can begin on a shoot. At 50% it waits until halfway through the stage.',
+  finish:'Point in the stage when these organs are shed. At 100% this deadline is off. Other causes of loss, such as a seasonal deadline, can still apply.',
+  roll:'Turns the blade around its own length, like twisting a ribbon. The sign sets the direction.',
+  gradient:'Extra departure angle at the start of the attachment zone. Its effect fades toward the far end, so lower and upper organs can point differently.',
+  settleIn:'Share of the new stage spent blending size and angle settings for organs starting directly on shoots, if the program was active before. Existing organs keep their birth settings.',
+  reduction:'Makes organs smaller toward the far end of the attachment zone. This taper uses the supporting shoot’s target length.',
+  settle:'Bends the stalk toward the ground. Requires a stalk, Thickness above 92%, Fan angle below 1° and no leaflet pairs.',
+  fill:'Time allowed to grow from a new organ to full size. Zero uses the ordinary pace based on the growth interval and pigment duration. It can also time a change of phase. Shortages can slow growth.',
+  init:'Allows new organs to form. At least one chromosome must have it on with positive length and width, and the expressed settings must also allow growth. Turning it off leaves older organs in place.',
+  lifetime:'Age at which this organ falls. Zero removes this age limit. Shedding, drying and loss of its support can still remove it.',
+  follow:'When on, the organ falls if its site leaves its original zone. A tip-only organ can then fall as the stem grows past it.',
+  renewal:'When on, an eligible site can grow another group after its scheduled loss. A cut alone does not restart the clock.',
+  lastNode:'Last joint on each supporting shoot allowed to start this organ. One means only the first joint. Zero removes this limit.',
+  direct:'When on or omitted, this program can start directly on shoots. Turn it off to start only through a rule on another organ.',
+  openDays:'Days from formation to the fully opened angle. Set Opening sweep to choose the movement. Zero disables opening.',
+  sweep:'How much the organ turns while opening. A positive angle moves it away from its starting support direction. Requires Opening time.',
+  dryAt:'Age when drying starts and light capture begins to decline. Age-driven drying needs both this value and Fading time above zero.',
+  fade:'How long a living organ takes to dry once ageing starts or before annual shedding. Zero disables these fades. After plant death, Withering time can take over.',
+  wilt:'Additional bend when the organ dries. It stays attached at the same point. Use a negative value to bend the other way.',
+  fold:'Share of the organ’s width lost during drying. The stalk and length stay in place.',
+  along:'Spreads a group over this share of a shoot segment. At zero the organs share a ring. Above zero each slot has its own turning position.',
+  twist:'How far each successive leaflet pair turns around the central rib. At zero the pairs stay in one plane.',
+  flush:'Day a seasonal opening begins, counted from midwinter as day 0 on a 365-day clock. Requires seasons and a positive Annual duration. If omitted the clock starts at day 0.',
+  windowDays:'Length of the yearly window for direct organs. They fall at its end. Turn on seasons and Site reuse for yearly returns. Zero disables this clock.',
+  stagger:'Maximum delay in days between sites opening in a season. A delayed site also closes later, keeping its window the same length.',
+  holdDry:'Time dry tissue stays attached after drying. Zero drops it as soon as it dries. Omit to leave removal to the other shedding and support rules.',
+  orient:'For organs starting on shoots, replaces Organ verticality 103 for this program. At 100%, 0° points up and 180° points down. Even a value of zero overrides the plant setting.',
+  droop:'Extra bend as the water store drops below one quarter full. The organ can straighten again when water returns.',
+  cap:'Moves new surface sites toward the rounded growing tip. At 100% they appear on the tip and settle onto the side as the shoot extends.',
+  lanes:'Aligns attachment directions with this many evenly spaced rows around the support. Zero keeps the original directions.',
+  planeFan:'Spreads separate organs at one site across this angle in one plane. Zero keeps a radial group. For a flat group on a shoot, use Ring count above 1 and Site spread at 0.',
+  edgeScale:'Makes the outside members of a flat group smaller than those near its centre. Requires Planar span and several members.',
+  sectioned:'Trims rounded ends on solid body sections to give a flatter face. Requires Thickness above 92%.',
+  fertility:'Marks this program as a source of reproductive investment. When a source is marked, the adult needs qualifying marked tissue during the growth interval.',
+  generation:'How many levels deep this organ may be attached to other organs. Zero leaves only the general safety limit. Shoot and root Branch orders are separate.',
+  offer:'A group growing directly on a shoot leaves a numbered signal at its joint. Another program can look for it with Prior site signal. Zero leaves no signal.',
+  needSite:'For a direct birth, requires an earlier direct group at the same shoot joint with a matching signal in the past 365 days. Zero skips the check. These numbers are separate from letters sent in Inspect.',
+  unitGroup:'Groups organs at one joint for a special cut response. Cutting away at least 99% of a single tip-only reproductive source can remove its group if a spare bud survives. Zero leaves it ungrouped.'
+ })[key];
+ if(g===4)return ({
+  enabled:'Turns the rule on or off without deleting it. An enabled rule still needs a living source and its other conditions to be met.',
+  action:'Attach grows a new organ on the current one. A fan cannot support one. Change phase reshapes the same organ, keeping its stalk, cuts and attachments. Only this change needs matching leaflet counts and two non-fan shapes.',
+  target:'Select the program for the new organ or next phase. The link follows its permanent key even after a rename. If the key is missing the rule waits.',
+  position:'For Attach, selects a point along the original support. Zero is its base and 100% its tip. A cut that removes that point prevents attachment.',
+  start:'Hours since this organ entered its current phase before the rule may act. Zero allows the next internal minute. This clock is separate from the plant’s stage.',
+  window:'Hours the rule stays open after Start age. The exact closing instant is excluded. Zero leaves the window open.',
+  signal:'If a letter is selected, the rule needs that signal sent to this particular organ in Inspect while the other conditions hold. Choose none to skip it.',
+  reserve:'Minimum share of the plant’s food store that must be filled. Even at zero, the plant needs some food and water to act.',
+  offset:'For Attach, moves the starting point outward across the local radius. Zero is at the centre and 100% is at the surface.',
+  unit:'For Attach, choose the main path or an existing leaflet. Side leaflets are numbered in pairs, followed by the tip. With two pairs the tip is 5. Missing or cut-away parts cannot carry attachments.'
+ })[key]
+}
+function valueRange(f){
+ if(f.group===4){
+  const special={enabled:'0 off · 1 on',action:'0 attach · 1 change phase',target:'Any organ program key',signal:'0 none · 1–26 for A–Z',unit:'0 main path · 1–31 subunits'};
+  if(special[f.key])return special[f.key]
+ }
+ if(f.unit==='switch')return '0–1 · on from 0.5';
+ const n=x=>x.toLocaleString('en-US');
+ const v=n(f.min)+'–'+n(f.max);
+ if(f.min<0)return '−'+n(-f.min)+f.unit+' to '+(f.max>0?'+':'')+n(f.max)+f.unit;
+ if(f.unit==='day'||f.unit==='order')return f.unit+' '+v;
+ if(f.unit==='channel')return '0 off · channels 1–'+f.max;
+ if(f.unit==='pH')return f.key==='band'?v+' pH units':'pH '+v;
+ if(f.unit==='RGB')return v+' RGB';
+ if(f.unit==='°'||f.unit==='%')return v+f.unit;
+ return v+' '+f.unit
+}
+const book={query:'',group:'all',order:'group'};
+const guideTerms=t=>t.toLowerCase().replace(/colou?r/g,'color').replace(/[^a-z0-9]+/g,' ').trim();
+let guideIndex;
+function lookupTrait(id){
+ book.query=String(id);book.group='all';switchTab(5)
+}
+function catalogue(){
+ const pane=el('section','handbook'),intro=el('div','bookIntro'),tools=el('div','lookupTools'),list=el('div','entries');
+ const count=el('span','bookCount');count.setAttribute('role','status');
+ const info=el('details','bookHelp');
+ info.append(el('summary','','How to read a trait'),
+  el('p','','An L-system repeats the same growth rules at each step. Traits supply the settings. A node is a joint where a branch or organ can start. An organ program is a reusable set of instructions for a part such as a leaf or flower.'),
+  el('p','','Each number identifies one setting. Find it in Traits for the seedling, juvenile or adult stage. Each organ reuses the same numbers. Growth rules are inside an organ program and can link it to another one.'),
+  el('p','','A dominant copy wins over a recessive one. Matching strengths normally average. Divergence and Initial azimuth take the shorter turn around a circle. Opposite angles meet at the numerical midpoint. A full turn of 360° points the same way as 0°.'),
+  el('p','','Optional settings may be missing. Leaving one out can differ from setting it to zero. A suggested value in the editor is a starting point for adding a pair. It need not be the value used when absent.'),
+  el('p','','Both ends of each range are allowed. Ordinary settings can include decimals. Use whole numbers for numbered channels, which round to the nearest integer. The model turns counts into whole parts as needed. RGB means red, green and blue. The three channels each run from 0 to 255.'),
+  el('p','','Growth-rule fields are inherited together. Their numeric inputs use whole numbers. With equal dominance and matching choices, timing, position, reserve and offset are averaged. If the choices differ, one whole rule is selected for each new organ.'));
+ intro.append(split(el('h3','bookName','L-System'),el('span','bookTotal',traits.length+' traits')),el('p','','Look up a setting by number, name or effect.'),info);
+ const search=el('input');search.type='search';search.placeholder='Try 35, shade or bending';
+ search.setAttribute('aria-label','Search traits by number, name or effect');
+ search.autocomplete='off';search.value=book.query;
+ const reset=button('Reset',()=>{book.group='all';book.order='group';book.query='';search.value='';choose.value='all';sort.value='group';paint();search.focus()},'smallbtn');
+ const choose=select([['all','All groups'],...guideGroups.map((label,j)=>[j,label])],book.group,v=>{book.group=v;paint()});
+ choose.setAttribute('aria-label','Trait group');
+ const sort=select([['group','By group'],['id','By number'],['name','By name']],book.order,v=>{book.order=v;paint()});
+ sort.setAttribute('aria-label','Sort traits');
+ search.oninput=safe(()=>{book.query=search.value;paint()});
+ const find=row(search,reset);find.className='bookFind';
+ tools.append(find,twos(choose,sort),count);
+ if(!guideIndex)guideIndex=traits.map(f=>{
+  const text=explainField(f),range=valueRange(f),group=guideGroups[f.group];
+  const keywords=guideTerms([f.label,group,text,f.optional?'optional':'',range, f.unit==='RGB'?'colour pigment':''].join(' '));
+  return {f,text,range,group,keywords}
+ });
+ function paint(){
+  const raw=book.query.trim(),words=guideTerms(raw).split(' ').filter(Boolean);
+  const hits=guideIndex.filter(({f,keywords})=>(book.group==='all'||f.group===+book.group)&&
+   words.every(w=>/^\d+$/.test(w)?Number(w)===+f.id:keywords.includes(w)));
+  const byID=(a,b)=>a.f.id-b.f.id;
+  hits.sort(book.order==='name'?(a,b)=>a.f.label.localeCompare(b.f.label,'en')||byID(a,b):
+   book.order==='id'?byID:(a,b)=>a.f.group-b.f.group||byID(a,b));
+  count.textContent=hits.length+' of '+traits.length+' traits';
+  const cards=[];
+  for(const {f,text,range,group} of hits){
+   const item=el('article','bookItem');
+   const label=el('h4','bookLabel');
+   label.append(el('span','bookId','#'+f.id),el('span','',f.label));
+   const meta=el('div','bookMeta');
+   meta.append(el('span','',group+(f.optional?' · Optional':'')),el('strong','',range));
+   item.append(label,meta,el('p','',text));cards.push(item)
+  }
+  if(!hits.length)cards.push(note('No traits match. Try a different group, search for just the number, or choose Reset.'));
+  list.replaceChildren(...cards);
+  if(pane.parentElement){
+   // The list is the non-sticky anchor. Restore its first result even
+   // in short layouts where the outer sidebar owns the scrollbar.
+   const delta=tools.getBoundingClientRect().bottom-list.getBoundingClientRect().top;
+   if(delta>1){
+    const parent=$('appSide');
+    if(side.scrollTop)side.scrollTop=Math.max(0,side.scrollTop-delta);
+    else if(parent.scrollTop)parent.scrollTop=Math.max(0,parent.scrollTop-delta);
+    else window.scrollBy(0,-delta)
+   }
+  }
+ }
+ pane.append(intro,tools,list);side.append(pane);paint()
+}
+
+function reviewProcess(){
+ const page=el('section','handbook reviewBook'),intro=el('div','bookIntro');
+ intro.append(el('h3','bookName','Review Process'),el('p','','Three reviewers look for ways a change could fail. A coordinator checks the evidence before deciding what to fix or test again.'));
+ const flow=el('figure','reviewFlow');
+ flow.setAttribute('aria-label','How a change is reviewed');
+ const arrow=()=>{
+  const a=el('div','flowArrow');a.setAttribute('aria-hidden','true');return a
+ };
+ function step(n,label,detail){
+  const card=el('div','flowStep');
+  const head=el('h4','flowHead');head.append(el('span','stepIndex',n),el('span','',label));
+  card.append(head,el('p','',detail));return card
+ }
+ const roles=el('div','reviewRoles');
+ for(const [who,scope] of [['Plant form','Growth and anatomy'],['Evolution','Inheritance and survival'],['Code','Correctness and speed']]){
+  const branch=el('div','reviewRole');
+  branch.append(el('strong','',who),el('span','',scope));roles.append(branch)
+ }
+ const branches=el('div','reviewFork');
+ const outcomes=[
+  ['Defect confirmed','Fix it and repeat step 4.'],
+  ['Evidence missing','Find the missing record or revise step 3. Otherwise leave it open.'],
+  ['Rule unclear','Ask the project lead, then revisit step 1.'],
+  ['Check passed','Record exactly what the test covered.']
+ ];
+ for(const [what,next] of outcomes){
+  const leaf=el('div','reviewExit');leaf.append(el('strong','',what),el('span','',next));branches.append(leaf)
+ }
+ flow.append(step('1','Define the expected result','Name the rule, the part of the plant and the conditions where it should hold.'),arrow(),
+  step('2','Review independently','Each reviewer writes down a possible failure and a way to expose it before seeing the other proposals.'),
+  roles,step('3','Check the test plan','Once all three plans are in, the coordinator compares them. Would the test actually catch the failure?'),arrow(),
+  step('4','Run and reproduce','Compare with an unchanged example. Repeat a suspected failure independently on the original build.'),arrow(),
+  el('h4','reviewDecision','What does the evidence show?'),branches,
+  el('figcaption','','A fix returns to testing. An unanswered question stays open. A passing test covers only the cases it examined.'));
+ function more(heading,...lines){
+  const box=el('details','bookHelp');box.append(el('summary','',heading));
+  for(const sentence of lines)box.append(el('p','',sentence));return box
+ }
+ page.append(intro,flow,title('Inside the review'),
+  more('What each reviewer checks',
+   'The plant form reviewer follows the same organs through growth, damage and ageing, including how their shape appears in blocks. That can mean checking roots, looking from behind and below, or following an old plant through seasons on a slope.',
+   'The evolution reviewer checks what the plant inherits, how its surroundings affect survival and whether the rules give unintended advantages. A mutation can legitimately be fatal.',
+   'The code reviewer checks calculations, saved data, interaction between features and performance. Moving the camera across a fixed scene and growing many different plants are separate performance tests.',
+   'Internal reviewers receive the requirement, build and relevant project history separately. The coordinator keeps their first proposals and disagreements. An outside reviewer can start with the program alone.'),
+  more('How a test earns our confidence',
+   'For an important claim we write down the strongest possible failure, what would trigger it, the order of steps, what stays unchanged, what changes and what to measure. We name a result that would disprove the claim and one way a faulty build could slip through.',
+   'The coordinator matches every necessary condition to a real step and a check of the result. A gap means revising or combining tests, narrowing the claim or marking it unresolved. A majority vote cannot replace missing evidence.',
+   'When practical, we also run high-risk checks against a known good example and a disposable copy with a deliberate fault. Catching that fault tests the experiment. A real defect must be reproduced in the unmodified program.'),
+  more('Example · does a name change growth?',
+   'Imagine renaming an organ. Make two copies of the same genome. Change only a label on the second copy. Grow both from germination with the same growth seed and habitat.',
+   'At the same age, compare part positions and the Carbon reserve reading. A matching picture alone could hide a difference in the food supply. A mismatch needs a repeatable explanation before we change the code.'),
+  more('How decisions are recorded',
+   'Keep the build, genome, seed, habitat, exact ages, actions in order, measurements and evidence. A genome file alone leaves out cuts and camera position.',
+   'After a confirmed fix, keep a repeatable test so the same issue can be caught in future versions. The problem summary for the project lead lists issues only. Private records retain the reporter, reproduction steps, status, retest and any misses identified by the lead.',
+   'The normal process uses independent reviews, a checklist and reproducible tests. A separate Decisions API experiment explored how to choose follow-up tests. It has no release authority. Opening this tab runs no review and sends no data.'));
+ side.append(page)
+}
+
 function saveFile(filename,data){
  const b=data instanceof Blob?data:new Blob([data],{type:'application/json'});
  const a=el('a');a.download=filename;a.href=URL.createObjectURL(b);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),8000)
@@ -5631,7 +5973,7 @@ click('guide',()=>dialog('Field guide',
  title('Choose time per step'),el('p','','Choose an hour, day, week or another duration. Custom takes a whole number of minutes, hours, days, weeks or 365-day years. Use the minus and plus buttons to rewind and advance, or Play to repeat. Playback controls how long the screen waits between steps. A new duration applies at your current age. Calendar playback continues through adulthood and, if death occurs, through the period of withering.'),
  el('p','','Seed returns to germination. Try a sunflower with the day–night cycle on. Choose Seedling, 1 hour, then Play. Watch the light curve, growing shoots and carbon reserve. Try 1 week on a maple with the seasonal cycle on. A full day returns to the same clock hour.'),
  el('p','','Age is elapsed time. The local clock includes the chosen start hour. The interval range identifies the growth round in progress. Extension and thickening progress with accumulated exposure. The existing growth rounds still determine branching, seed release and survival checks. Tiny changes can occur below one voxel. Net shoot length includes all living shoots. Carbon changes are in percentage points.'),
- title('Change its paired traits'),el('p','','In Traits choose a stage and group. Each ID identifies one variable in all three stages. DD and RR average numeric traits. Divergence and Initial azimuth use the shorter arc, so 359° and 1° meet at 0°. Opposite angles use the numerical midpoint with 360° treated as 0°. Incompatible growth rules choose one complete version per individual, using its permanent identity. With DR or RD the dominant copy alone determines expression. Branch orders round to the nearest integer, with halves up. Primary shoots and roots are order 0. A side fork adds one. Other fractional counts use deterministic rounding at individual sites. All traits shows the full catalogue. Edits are drafts until you apply them.'),
+ title('Change its paired traits'),el('p','','In Traits choose a stage and group. Each ID identifies one variable in all three stages. DD and RR average numeric traits. Divergence and Initial azimuth use the shorter arc, so 359° and 1° meet at 0°. Opposite angles use the numerical midpoint with 360° treated as 0°. Incompatible growth rules choose one complete version per individual, using its permanent identity. With DR or RD the dominant copy alone determines expression. Branch orders round to the nearest integer, with halves up. Primary shoots and roots are order 0. A side fork adds one. Other fractional counts use deterministic rounding at individual sites. All traits lists settings for this stage and its programs. L-System explains every available trait, even if this plant does not use it. Edits are drafts until you apply them.'),
  title('Watch a full year'),el('p','','In Growth, choose Japanese maple, then Spring and Play weekly. Winter exposes the branches. Next year keeps the date. A new blade gets a new identity on a surviving node. Cutting the node removes that site. In a linked compound leaf the whole family falls together. For a palm, inspect one frond over several years as it opens, lowers and dries. In Norway spruce, zoom into a twig or use Line to separate the needles.'),
  title('Watch withering'),el('p','','Choose Maize, go to Adult plant, set the step to 1 day and press Play. Death ends development and excludes the plant from breeding. The clock continues. Growth shows shortcuts to compare the day of death, drying and the loss of the remaining supports. Rewind to return to the living plant.'),
  title('Change persistence'),el('p','','Under Development, Withering time and the dry axis colours govern stems and roots. Shoot persistence and Root persistence set independent limits in days after death. Tips and branches disappear before their bases. In an organ, Fading time, Late bend, Late folding and dry pigment also work after death. Final decline can fade supporting axes ahead of a fixed lifespan. Water stress bend allows reversible drooping before death. Dry retention counts days after drying, including age-driven drying on a living plant. Leaving retention absent keeps the organ until another loss rule applies. A seasonal deadline or a lost support always wins. The work bench removes fallen material. It does not simulate litter, microbes or soil nutrients released by decay.'),
@@ -5657,7 +5999,7 @@ click('guide',()=>dialog('Field guide',
  title('Run an experiment'),el('p','','Compare pins a reference. Change the habitat or edit traits and apply. Calendar mode aligns both plants by elapsed age. Growth interval mode aligns their developmental progress. A stopped plant stays at its last age. Inspect lets you prune or injure an axis. Use the production history to see which tips extended and when new buds appeared.'),
  title('Inheritance and selection'),el('p','','In Breed, choose cloning or a pollen parent. Each gamete crosses over between shared base traits or whole organ programs. Only shared base pairs pass. Missing organ copies are silent. Mutations can affect values and dominance flags. Failed offspring remain inspectable. Only surviving, productive adults with resource supply qualify for selection. Seeds are a reproductive proxy. The game population and pollination are outside this model.'),
  title('Grove test'),el('p','','In Voxel view, choose Growth and open Grove test. It pauses playback and displays up to 256 copies of the current model, including its cuts and visible parts. Change spacing to move the copies. Change camera angle to compute a new projection. The timings measure this display test only. Distinct genomes and ages each need their own growth calculations.'),
- title('Saving a plant'),el('p','','Save and Copy genome include both chromosomes, the habitat and the developmental seed. Opening a genome regrows it from the start. Cuts, camera position and family history are session data. Work Bench 8.4 writes the same genome format as 8.3. It keeps older trait values but applies group rotation and circular averaging. Check the resulting shape after import. For old v6 files, opening directly uses a separate family derived from both chromosomes. Paste allows an explicit link to an original starter.'),
+ title('Saving a plant'),el('p','','Save and Copy genome include both chromosomes, the habitat and the developmental seed. Opening a genome regrows it from the start. Cuts, camera position and family history are session data. Work Bench 8.5 writes the same genome format as 8.3. It keeps older trait values but applies group rotation and circular averaging. Check the resulting shape after import. For old v6 files, opening directly uses a separate family derived from both chromosomes. Paste allows an explicit link to an original starter.'),
  title('Model limits'),el('p','','This simulation approximates reserves, root supply, tissue clearance, lifespan and growth. After the adult checkpoint, eligible leading axes keep extending and side shoots take turns on a schedule set by Late branch interval (six by default). Annual windows use the fixed calendar. Winter temperature can slow growth but does not reschedule the calendar or change daylight length. Living organs retain birth settings through stage changes. Mature axes accumulate extension before adding new nodes. The axis and internode budgets stop further additions at capacity and show a warning while the clock continues. The 1 cm minimum can obscure tiny seedlings or individual needles. Budgets include 128 programs, 35,000 direct sites including those left empty, 35,000 rings, 95,000 direct organs, 12,000 living linked organs, 820,000 estimated segments, 1,600 axes and 16,384 internodes. Large plants can take longer and need more memory. The renderer keeps your block size throughout.')));
 boot(starters[0].p,0);
 
