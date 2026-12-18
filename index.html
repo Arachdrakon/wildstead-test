@@ -1894,6 +1894,8 @@ function attach(s,c,p,out){
  const occupied=roll(s,site+'occupancy',u.chance/100)&&until>s.age+EPS_TIME;
  c.done[key]={serial,next:occupied&&u.renewal>=.5?until:Infinity};
  if(!occupied)return;
+ // On renewal the original reservation determines how many children fit.
+ if(s.members.length+out.length+n>12000){s.limit='Living organ capacity';return}
  for(let j=0;j<n;j++){
   const m=initializeMember({id:c.id,g:pg,org:u.org,...placement,serial,stage:s.stage,born:s.age,until,interval:s.dt,transition:1,
    unit:row.unit,pos:row.position/100,offset:row.offset/100,source:key,sourceVisit:c.visit,rel:row.position/100,spacing:0,depth:c.depth+1},site+j,j,c.uid);
@@ -1943,8 +1945,8 @@ function reconcile(s,scheduled,signals,fire=true){
   // Simultaneous sites run from the support base outwards, with rule key as tie-breaker.
   proposals.sort((a,b)=>a.row.unit-b.row.unit||a.row.position-b.row.position||a.row.offset-b.row.offset||(a.key<b.key?-1:a.key>b.key?1:0));
   for(const p of proposals){
-   if(c.depth>=16||keep.length+add.length+Math.ceil(s.U[p.pg].count)>12000){s.limit='Organ ancestry or population capacity';return}
-   attach(s,c,p,add)
+   if(c.depth>=16){s.limit='Organ ancestry capacity';return}
+   attach(s,c,p,add);if(s.limit)return
   }
  }
  for(const [c,p] of changes)changePhase(s,c,p);
