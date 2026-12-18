@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>Wildstead · Plant Growth Work Bench 8.3 · Test</title>
+<meta name="robots" content="noindex,nofollow"><title>Wildstead · Plant Growth Work Bench 8.4 · Test</title>
 <style>
 *{box-sizing:border-box} [hidden]{display:none!important}
 :root{--moss:#164b39;--ink:#19392d;--mint:#e8f0df;--hair:#dbe2d7;--paper:#fffffa;--muted:#547061;--accent:#bc542b;--mono:ui-monospace,Consolas,monospace}
@@ -164,7 +164,7 @@ button.danger{color:#8f3920;border-color:#deb69c}button.danger:hover{background:
 canvas.rulePreview{min-height:0;height:auto;max-height:112px;width:100%;border-radius:10px;cursor:default;touch-action:auto}
 
 </style></head>
-<body><header id="appHeader"><div class="wrap"><svg width="30" height="32" viewBox="0 0 30 32" fill="none" stroke="#d3da8b" stroke-width="1.7" aria-hidden="true"><path d="M15 31V4m0 14L3 9m12 13 12-10M15 13Q3 13 3 2Q15 1 15 13M15 17Q28 17 28 5Q15 5 15 17M4 31l11-6 10 6"/></svg><h1>Wildstead</h1><span class="brand">Plant Growth Work Bench · 8.3 · Test</span><div class="grow"></div><button id="guide">Field guide</button><button id="copy">Copy genome</button><button id="paste">Paste genome</button><button id="save">Save</button><button id="open">Open</button><input id="file" type="file" accept=".json,.txt" hidden></div></header>
+<body><header id="appHeader"><div class="wrap"><svg width="30" height="32" viewBox="0 0 30 32" fill="none" stroke="#d3da8b" stroke-width="1.7" aria-hidden="true"><path d="M15 31V4m0 14L3 9m12 13 12-10M15 13Q3 13 3 2Q15 1 15 13M15 17Q28 17 28 5Q15 5 15 17M4 31l11-6 10 6"/></svg><h1>Wildstead</h1><span class="brand">Plant Growth Work Bench · 8.4 · Test</span><div class="grow"></div><button id="guide">Field guide</button><button id="copy">Copy genome</button><button id="paste">Paste genome</button><button id="save">Save</button><button id="open">Open</button><input id="file" type="file" accept=".json,.txt" hidden></div></header>
 <main><div class="stack">
 <section class="panel" id="workbench" aria-label="Plant viewer">
 <div class="split inset" id="plantInfo"><div><h2 id="name"></h2><p id="subtitle" class="small"></p></div><strong id="status"></strong></div>
@@ -643,16 +643,10 @@ function removeOrgan(p,o){
  for(let k=0;k<3;k++)for(const r of rulePairs(p,k,o))removeRule(p,k,o,r.key);
  p.organs.splice(p.organs.indexOf(o),1)
 }
-function program(p,k){
- const a=p.chromosomes[0][k],b=p.chromosomes[1][k],sets=[{},{},{}];
- for(const f of BASE_FIELDS){
-  const found=Object.hasOwn(a,f.id);
-  if(!found&&f.optional)continue;
-  if(found)sets[f.group].active=true;
-  sets[f.group][f.key]=found?express(a[f.id],b[f.id],f):f.value
- }
- for(let i=1;i<=2;i++)if(!sets[i].active){sets[i].length=0;sets[i].count=0}
- for(const o of organList(p)){
+// A draft edit only needs the selected organ. Read fresh values on
+// every edit rather than caching a mutable chromosome across input events.
+function expressOrgan(p,k,o){
+ const a=p.chromosomes[0][k],b=p.chromosomes[1][k];
   const r={org:o.key,label:programTag(o)};
   for(const f of ORGAN_FIELDS){
    const id=o.key+':'+f.id;
@@ -662,7 +656,20 @@ function program(p,k){
   r.dimensions=[a,b].some(h=>h[o.key+':1001']?.[0]>0&&h[o.key+':1002']?.[0]>0);
   r.complete=[a,b].some(h=>h[o.key+':1101']?.[0]>=.5&&h[o.key+':1001']?.[0]>0&&h[o.key+':1002']?.[0]>0);
   r.active=r.complete&&r.init>=.5&&r.length>0&&r.width>0;
-  const rows=rulePairs(p,k,o);if(rows.length)r.rules=rows;
+ return r
+}
+function program(p,k){
+ const a=p.chromosomes[0][k],b=p.chromosomes[1][k],sets=[{},{},{}],indexed=ruleIndex(a);
+ for(const f of BASE_FIELDS){
+  const found=Object.hasOwn(a,f.id);
+  if(!found&&f.optional)continue;
+  if(found)sets[f.group].active=true;
+  sets[f.group][f.key]=found?express(a[f.id],b[f.id],f):f.value
+ }
+ for(let i=1;i<=2;i++)if(!sets[i].active){sets[i].length=0;sets[i].count=0}
+ for(const o of organList(p)){
+  const r=expressOrgan(p,k,o);
+  const rows=indexedPairs(p,k,o,indexed);if(rows.length)r.rules=rows;
   sets.push(r)
  }
  return sets
@@ -694,7 +701,7 @@ function offspring(mother,father,baseline,seed,gen=1){
   child.nextOrgan=Math.max(child.nextOrgan,no+1);
   child.organs.push({...o,no});
  }
- const common=units.length;
+ const common=units.length,indexes=parents.map(p=>p.chromosomes[0].map(ruleIndex));
  for(const o of organList(child)){
   const group=[];
   for(let k=0;k<3;k++)for(const f of [...ORGAN_FIELDS].sort((a,b)=>a.id-b.id)){
@@ -702,7 +709,7 @@ function offspring(mother,father,baseline,seed,gen=1){
    if(parents.some(p=>Object.hasOwn(p.chromosomes[0][k],id)))group.push([k,id])
   }
   for(let k=0;k<3;k++){
-   const keys=new Set(parents.flatMap(q=>rulePairs(q,k,o).map(r=>r.key)));
+   const keys=new Set(parents.flatMap((q,i)=>indexedPairs(q,k,o,indexes[i][k]).map(r=>r.key)));
    for(const key of [...keys].sort())for(const f of RF)group.push([k,rbase(o,key)+f.id])
   }
   if(group.length)units.push(group)
@@ -769,9 +776,19 @@ function readRow(m,prefix){
  }
  return first?row:null
 }
-function rulePairs(p,k,o){
+function ruleIndex(a){
+ const map=new Map();
+ for(const id of Object.keys(a).filter(k=>k.endsWith(':1201')).sort()){
+  const org=id.slice(0,id.indexOf(':'));
+  let v=map.get(org);if(!v)map.set(org,v=[]);
+  v.push(id)
+ }
+ return map
+}
+function rulePairs(p,k,o){return indexedPairs(p,k,o,ruleIndex(p.chromosomes[0][k]))}
+function indexedPairs(p,k,o,index){
  const [a,b]=p.chromosomes.map(x=>x[k]);
- return Object.keys(a).filter(id=>id.startsWith(o.key+':')&&id.endsWith(':1201')).sort().map(id=>{
+ return (index.get(o.key)||[]).map(id=>{
   const prefix=id.slice(0,-4);return {key:id.split(':')[1],copies:[readRow(a,prefix),readRow(b,prefix)]}
  })
 }
@@ -786,11 +803,12 @@ function putRule(p,k,o,key,a,b=a){
  changes.forEach((v,i)=>Object.assign(p.chromosomes[i][k],v));return key
 }
 function removeRule(p,k,o,key){for(const f of RF)erase(p,k,rbase(o,key)+f.id)}
+function sameCategories(a,b){return a.target===b.target&&a.action===b.action&&a.signal===b.signal&&a.unit===b.unit&&a.enabled===b.enabled}
 function resolveRule(pair,uid){
  const [a,b]=pair.copies;
  if(!a||!b)return a||b;
  if(a.flag!==b.flag)return a.flag==='D'?a:b;
- if(['target','action','signal','unit','enabled'].some(f=>a[f]!==b[f])){
+ if(!sameCategories(a,b)){
   const ordered=JSON.stringify(a)<JSON.stringify(b)?[a,b]:[b,a];
   return ordered[+(legacyHash(uid+'|'+pair.key)>=.5)]
  }
@@ -965,11 +983,11 @@ function environment(g,w,age=0,dt=0){
 }
 function start(p,events=[]){
  validate(p);
- return initialState([0,1,2].map(k=>program(p,k)),p.seed,p.world,events)
+ return initialState([0,1,2].map(k=>program(p,k)),p.seed,copy(p.world),copy(events))
 }
 function initialState(P,seed,w,events){
  const g=P[0][0];
- return {linked:P.some(row=>row.some(u=>u.rules?.some(r=>r.copies.some(a=>a?.enabled)&&(!r.copies.some(a=>a?.flag==="D")||r.copies.some(a=>a?.flag==="D"&&a.enabled))))),seats:new Map(),members:[],tissueCost:0,P,g,seed,w,t:0,stage:0,age:0,U:P[0],axes:[],word:[],nodes:[{id:0,x:ZERO,r:0,parent:-1,a:-1,alive:true}],trace:[],events,snips:{},rings:[],health:1,carbon:g.seed/100,water:g.store/100,dead:false,limit:'',seeds:0,injury:0,blocked:0,scar:0,history:[]}
+ return {linked:P.some(row=>row.some(u=>u.rules?.some(r=>r.copies.some(a=>a?.enabled)&&(!r.copies.some(a=>a?.flag==="D")||r.copies.some(a=>a?.flag==="D"&&a.enabled))))),seats:new Map(),members:[],tissueCost:0,P,g,seed,w,t:0,stage:0,age:0,U:P[0],axes:[],word:[],nodes:[{id:0,x:[0,0,0],r:0,parent:-1,a:-1,alive:true}],trace:[],events,snips:{},rings:[],health:1,carbon:g.seed/100,water:g.store/100,dead:false,limit:'',seeds:0,injury:0,blocked:0,scar:0,history:[]}
 }
 const deficit=s=>!s.water?'Water deficit':!s.carbon?'Carbon deficit':'Environmental stress';
 function terminate(s,msg){
@@ -1055,7 +1073,7 @@ function sites(s,m,a,u,g){
  // A replacement apex has its own extension schedule. Its terminal organs
  // can open only after the new stem has had time to grow.
  if(a.relay&&u.tip===100&&s.U[1].stopAt&&s.t-a.start+1<Math.ceil(s.steps*s.U[1].stopAt/100))return 0;
- const index=m.id+'/'+g,n=discrete(u.count,key);
+ const index=m.id+'/'+g;
  let seat=s.seats.get(index);
  if(!seat){
   const prev=a.groups?.[g];
@@ -1064,7 +1082,7 @@ function sites(s,m,a,u,g){
   if(prev&&m.rank<=prev.rank)return 0;
   if((!tip||u.tip<1)&&!dueSite(prev?.rank,m.rank,Math.max(1,discrete(u.every,a.key))))return 0;
   if(s.seats.size>=MAX_COHORTS){s.limit='Organ site capacity';return 0}
-  const group=advanceGroup(prev?.last,u.phase,u.turn,u.along>0?n:1);
+  const n=discrete(u.count,key),group=advanceGroup(prev?.last,u.phase,u.turn,u.along>0?n:1);
   (a.groups??={})[g]={rank:m.rank,last:group.last};
   // A reused physical pattern keeps every original slot. An incoming
   // stage can change layout on new tissue without moving existing sites.
@@ -1171,11 +1189,6 @@ function fullTick(s,applyEnd=true){
    if(a)s.word.push(a.id)
   }
  }
- const index=new SpaceIndex(Math.max(.5,s.U[1].length/14,s.U[2].length/14));
- for(const m of s.nodes)if(m.id&&m.alive){
-  const x=s.nodes[m.parent].x,r=Math.min(m.r*.55,m.len*.16);
-  index.add({node:m,x,r,...extents([x,m.x],r)})
- }
  const requests=[],next=[],samples=[];let advanced=0,added=0;
  // A sealed support remains the parent of attached lateral axes.
  // Re-evaluate the parent before its children, without extending it.
@@ -1199,6 +1212,11 @@ function fullTick(s,applyEnd=true){
   const delta=Math.min(desired,Math.max(a.goal*extra-a.initial,0)/duration*s.vigor*(a.exposure??1)*(1+vary(s,a.key+'step'+s.t)*.17));
   if(s.t>40&&a.rank&&!a.relay&&desired<Math.max(.06,a.goal*(a.order?.095:.028))){next.push(id);continue}
   requests.push({a,delta,d:orient(s,a,u)})
+ }
+ const index=new SpaceIndex(Math.max(.5,s.U[1].length/14,s.U[2].length/14));
+ if(s.nodes.length<=16384&&requests.some(r=>r.delta>=.00001))for(const m of s.nodes)if(m.id&&m.alive){
+  const x=s.nodes[m.parent].x,r=Math.min(m.r*.55,m.len*.16);
+  index.add({node:m,x,r,...extents([x,m.x],r)})
  }
  for(const {a,d,delta} of requests){
   if(s.nodes.length>16384){s.crowded='Internode budget';next.push(a.id);continue}
@@ -1508,7 +1526,7 @@ function sever(s,e){
  if(s.linked)reconcile(s,[],[],false);
  if(s.balance)s.balance={...s.balance,...resources(s,s.balance)};
  const label=e.name+' · axis '+a.id+' · '+detail;
- s.lastCut={label,at:s.t,age:s.age,point:e.point,loss};s.history.push([s.age,label]);
+ s.lastCut={label,at:s.t,age:s.age,point:copy(e.point),loss};s.history.push([s.age,label]);
  if(unsupported(s))terminate(s,'No living shoot')
 }
 
@@ -1552,7 +1570,7 @@ function growthPortion(from,to,at){
  }
  const total=dose(to.age);return total>1e-10?clamp(dose(at)/total):elapsed/duration
 }
-function between(from,to,t){
+function between(from,to,t,scratch=null){
  // 'to' is a private plan. Only complete production rounds can emit
  // buds, diagnose death from stress, or release a new seed count.
  const end=t===to.t,stamp=clock(t,from.P);
@@ -1574,11 +1592,18 @@ function between(from,to,t){
  // Mid-round linked projections are private to the scheduler. Clone the
  // objects changed by interpolation. An intervention needs fully owned
  // topology, including the node lists which sever() truncates.
- const r=from.linked&&!from.events.length?{...to,axes:to.axes.map(a=>({...a})),nodes:to.nodes.map(m=>({...m})),word:to.word.slice(),history:to.history.slice()}:copy(to);
+ // The linked scheduler may reuse its private interpolation buffers
+ // until the next cut. All varying fields below read from the fixed plan.
+ let r;
+ if(scratch){
+  scratch.axes??=to.axes.map(a=>({...a}));
+  scratch.nodes??=to.nodes.map(m=>({...m}));
+  r={...to,axes:scratch.axes,nodes:scratch.nodes,word:to.word,history:to.history}
+ }else r=copy(to);
  // Use resources earned and spent up to this age only. In particular
  // no charge with the model's minimum period is added per button click.
  for(const k of ['water','carbon','health','injury','vigor','balance','history'])r[k]=live[k];
- r.events=copy(from.events);
+ r.events=scratch?to.events:copy(from.events);
  if(end){
   if(to.dead){
    if(['Water deficit','Carbon deficit','Environmental stress'].includes(to.death)&&live.health>0){r.dead=false;delete r.deathAt;delete r.deathIndex;delete r.endAge;delete r.death}
@@ -1588,7 +1613,7 @@ function between(from,to,t){
   r.invest=from.invest;r.seeds=from.seeds;
   return r
  }
- Object.assign(r,stamp,{t,dead:false,limit:to.limit||'',seeds:from.seeds,trace:copy(from.trace),blocked:from.blocked});
+ Object.assign(r,stamp,{t,dead:false,limit:to.limit||'',seeds:from.seeds,trace:scratch?(scratch.trace??=copy(from.trace)):copy(from.trace),blocked:from.blocked});
  delete r.deathAt;delete r.deathIndex;delete r.endAge;delete r.death;
  if(from.invest===undefined)delete r.invest;else r.invest=from.invest;
  // A branch and its descendants are born in successive rounds. No new
@@ -1599,27 +1624,27 @@ function between(from,to,t){
  for(const a of r.axes){
   const a0=from.axes[a.id];
   if(a.alive){
-   a.len=mix(a0?.len||0,a.len,f);
-   if(a.age>stamp.age)a.age=stamp.age
+   a.len=mix(a0?.len||0,to.axes[a.id].len,f);
+   if(to.axes[a.id].age>stamp.age)a.age=stamp.age;else a.age=to.axes[a.id].age
   }
  }
  for(const m of r.nodes){
   if(!m.id||!m.alive)continue;
-  const prev=from.nodes[m.id];
+  const prev=from.nodes[m.id],dest=to.nodes[m.id];
   // The new section starts on the previous tip, so its proximal
   // radius can be inherited even before a full interval elapses.
   const source=from.nodes[m.parent],axis=r.axes[m.a];
   const carried=!prev&&source?.a===m.a&&axis.type===1&&r.U[1].carry>0?
    source.r*r.U[1].carry/100:0;
-  m.r=mix(prev?.r??carried,m.r,f);
+  m.r=mix(prev?.r??carried,dest.r,f);
   if(!prev||prev.expansion!==undefined){
    const old=prev?.len||0;
-   m.len=mix(old,m.len,f);
+   m.len=mix(old,dest.len,f);
    const p=r.nodes[m.parent];
    m.x=lerp(prev?.x??p.x,to.nodes[m.id].x,f);
    m.at=r.axes[m.a].len;
    m.expansion=mix(prev?.expansion||0,1,f);
-   m.born=Math.min(m.born,stamp.age)
+   m.born=Math.min(dest.born,stamp.age)
   }
  }
  r.basal=mix(from.basal||0,to.basal||0,f);
@@ -1687,10 +1712,27 @@ function projectLiving(base,plan,target){
  if(target===plan.t)commitRound(result);
  return result
 }
+// A committed linked round consumes its input. Fork just the writable
+// structure for the forecast. Member links, programs and coordinate vectors
+// are read-only until reconciliation takes ownership. Never use this for
+// a retained timeline anchor or a future cut within the round.
+function forkPlan(s){
+ const axes=s.axes.map(a=>{
+  const q={...a,nodes:a.nodes.slice()};
+  if(a.groups)q.groups={...a.groups};
+  return q
+ });
+ return {...s,axes,word:s.word.slice(),nodes:s.nodes.map(m=>({...m})),trace:s.trace.slice(),
+  rings:s.rings.map(c=>({...c})),history:s.history.slice(),seats:new Map(s.seats),
+  members:s.members.map(m=>({...m}))}
+}
 function fullRound(s){
  const target=s.t+1;
  if(target>=expiration(s.P))return projectRound(s,fullTick(copy(s),false),target);
- if(s.linked)return linkedRound(s,fullTick(copy(s),false),target);
+ if(s.linked){
+  const next=s.events.some(e=>e.at>s.t&&e.at<=target+1e-10)?copy(s):forkPlan(s);
+  return linkedRound(s,fullTick(next,false),target)
+ }
  if(!s.events.some(e=>e.at>s.t&&e.at<target))return fullTick(s);
  const plan=fullTick(copy(s),false);
  return projectRound(s,plan,target)
@@ -1719,7 +1761,7 @@ function advanceDays(s,delta){
  const t=afterIndex(s.P,s.age+delta);
  if(!delta||s.limit&&delta>0)return copy(s);
  if(s.dead&&delta>0)return remains(s,t);
- const a=Number.isInteger(s.t)&&t>s.t?copy(s):initialState(s.P,s.seed,s.w,s.events);
+ const a=Number.isInteger(s.t)&&t>s.t?copy(s):initialState(copy(s.P),s.seed,copy(s.w),copy(s.events));
  return reach(a,t)
 }
 // Cache at most one round and its plan. Caller-owned states never share
@@ -1740,7 +1782,12 @@ function createTimeline(p,events=[]){
   if(base.limit||base.t===t)return copy(base);
   if(!plan)plan=fullTick(copy(base),false);
   const view=projectRound(base,plan,t);
-  return view.dead?remains(view,requested):view
+  if(view.dead)return remains(view,requested);
+  if(view.nodes===base.nodes)return copy(view);
+  // The interpolation history can contain references into the anchor.
+  view.history=copy(view.history);
+  if(view.lastCut)view.lastCut=copy(view.lastCut);
+  return view
  }
  // Warm long calendar requests incrementally. Never project a fractional
  // endpoint before the last whole production is ready.
@@ -1752,7 +1799,7 @@ function createTimeline(p,events=[]){
   }
   return null
  }
- return {read,warm,at:days=>read(afterIndex(P,days)),P}
+ return {read,warm,at:days=>read(afterIndex(P,days)),P:copy(P)}
 }
 // A long displayed step can straddle stages with different tolerances.
 function stepInputs(s,fromAge){
@@ -1978,9 +2025,9 @@ function defineBirths(s){
   for(const g of active){
    const u=s.U[g],old=open.get(m.id+'/'+g);
    if(s.forecast&&old&&old.born>=start&&old.issued===s.t)continue;
-   const annual=calendar(s,m,a,u);
    if(old&&(!(s.P[old.stage][g].renewal>=.5)||old.until>=s.age))continue;
    const site=sites(s,m,a,u,g);if(s.limit)return;if(!site)continue;
+   const annual=calendar(s,m,a,u);
    const {n}=site;
    let born=Math.max(start,phase+s.g.days*u.begin/100,old?.until??-Infinity);
    // On an extending axis, invert exposure-weighted elongation to recover
@@ -2057,7 +2104,7 @@ function supported(s,c,unit,pos){
  const cut=s.snips[organKey(c.uid,unit)];
  if(cut!==undefined&&pos>=cut-1e-10)return false;
  if(!unit)return true;
- const u=memberForm(s,c),n=discrete(u.pairs,(c.siteKey??placementKey(s,c))+c.slot);
+ const u=birthForm(s,c),n=discrete(u.pairs,(c.siteKey??placementKey(s,c))+c.slot);
  if(!n||unit>2*n+1)return false;
  const t=unit===2*n+1?1:mix(u.stalk/100,.94,(Math.floor((unit-1)/2)+.25)/n);
  return supported(s,c,0,t)
@@ -2132,11 +2179,18 @@ function partWork(u){
 }
 function geometryWork(s,c){return partWork(s.P[c.ps][c.pg])}
 function reconcile(s,scheduled,signals,fire=true){
- const alive=new Map(),keep=[];
+ const alive=new Map(),keep=[],cut=Object.keys(s.snips).length>0;
+ let prevParent,parentDry;
  for(const c of s.members){
-  const m=s.nodes[c.id],parent=alive.get(c.parent);
-  if(!held(s,c,c.slot)||s.age+EPS_TIME>=c.until||cutKeep(s,c)<=0||c.parent&&(!parent||!supported(s,parent,c.unit,c.pos)))continue;
-  if(parent)c.inheritedDry=tissueState(s,parent,s.P[parent.stage][parent.g]).dry;
+  const parent=c.parent&&alive.get(c.parent);
+  if(!held(s,c,c.slot)||s.age+EPS_TIME>=c.until||cut&&cutKeep(s,c)<=0||c.parent&&(!parent||(cut||c.unit)&&!supported(s,parent,c.unit,c.pos)))continue;
+  if(parent){
+   if(parent!==prevParent){
+    prevParent=parent;
+    parentDry=tissueState(s,parent,s.P[parent.stage][parent.g]).dry
+   }
+   c.inheritedDry=parentDry
+  }
   alive.set(c.uid,c);keep.push(c)
  }
  s.members=keep;
@@ -2145,7 +2199,7 @@ function reconcile(s,scheduled,signals,fire=true){
   if(keep.length+(ring.oneSlot==null?ring.n:1)>12000){s.limit='Living organ capacity';return}
   for(let j=ring.oneSlot??0;j<(ring.oneSlot==null?ring.n:ring.oneSlot+1);j++){
    const uid=birthId(ring,j);
-   if(s.nodes[ring.id].stump&&s.age>s.nodes[ring.id].cutAt+EPS_TIME||!held(s,ring,j)||alive.has(uid)||s.snips[organKey(uid,0)]!==undefined)continue;
+   if(s.nodes[ring.id].stump&&s.age>s.nodes[ring.id].cutAt+EPS_TIME||!held(s,ring,j)||alive.has(uid)||cut&&s.snips[organKey(uid,0)]!==undefined)continue;
    const siteKey=placementKey(s,ring),u=birthForm(s,ring),m=s.nodes[ring.id];
    const taper=1-(u.reduction||0)*.01*clamp((100*m.at/Math.max(.001,ring.goal)-u.start)/Math.max(.01,u.end-u.start));
    const dimScale=taper*(1+.11*(noise(s,siteKey+'size'+j)*2-1)*s.P[ring.stage][0].noise/100);
@@ -2154,7 +2208,7 @@ function reconcile(s,scheduled,signals,fire=true){
  }
  if(keep.length>12000){s.limit='Living organ capacity';return}
  if(!fire)return;
- const candidates=keep.filter(c=>c.phaseAt+minute<=s.age+EPS_TIME&&activeRules(s,c).some(pair=>!(c.done[pair.key]?.next>s.age+EPS_TIME)&&!ruleStatus(s,c,pair,signals).reason));
+ const candidates=keep.filter(c=>c.phaseAt+minute<=s.age+EPS_TIME&&s.P[c.ps][c.pg].rules?.some(pair=>!(c.done[pair.key]?.next>s.age+EPS_TIME)&&!ruleStatus(s,c,pair,signals).reason));
  if(!candidates.length)return;
  // A candidate only needs its own material path and those of its
  // ancestors. Keep the original iteration order, placement keys and slots.
@@ -2162,7 +2216,7 @@ function reconcile(s,scheduled,signals,fire=true){
  for(let k=keep.length-1;k>=0;k--){
   const c=keep[k];if(c.parent&&needed.has(c.uid))needed.add(c.parent)
  }
- const frames=geometry({...s,members:keep.filter(c=>needed.has(c.uid))},undefined,0,()=>{}).frames,changes=[],add=[];
+ const frames=geometry({...s,members:keep.filter(c=>needed.has(c.uid))},[],0,()=>{}).frames,changes=[],add=[];
  for(const c of candidates){
   const proposals=activeRules(s,c).map(pair=>ruleStatus(s,c,pair,signals,frames)).filter(x=>!x.reason);
   const win=proposals.filter(p=>p.row.action).sort((a,b)=>a.opens-b.opens||(a.key<b.key?-1:1))[0];
@@ -2179,8 +2233,14 @@ function reconcile(s,scheduled,signals,fire=true){
  if(keep.reduce((n,c)=>n+geometryWork(s,c),0)>820000)s.limit='Organ geometry capacity'
 }
 // Pay for new material once. Maintenance is already charged by develop().
-function tissueMass(v){
- return v.length*v.width*Math.max(.012,v.width*v.thick*.01)*(.5-.004*v.stalk)
+// Read exactly the four dimensions used by the mass law. A profile change
+// interpolates the body but keeps the original stalk throughout.
+function massAt(c,birth,target,t){
+ const a=c.from;
+ const l=a?mix(a.length||0,target.length||0,t):birth.length*t;
+ const w=a?mix(a.width||0,target.width||0,t):birth.width*t;
+ const h=a?mix(a.thick||0,target.thick||0,t):birth.thick;
+ return l*w*Math.max(.012,w*h*.01)*(.5-.004*birth.stalk)
 }
 function retainedMass(s,c,u){
  const dim=c.dimScale??1;
@@ -2196,26 +2256,27 @@ function retainedShare(s,c,u){
  return .05*cutKeep(s,c)+.95*sum/count
 }
 function expandMembers(s,dt){
- const demand=[];let total=0;
+ const demand=[],cut=Object.keys(s.snips).length>0;let total=0;
  for(const c of s.members){
   if(c.progress>=1)continue;
   const u=s.P[c.ps][c.pg],duration=u.fill||Math.max(1,Math.min(c.interval*1.5,u.age));
   const active=Math.max(0,Math.min(dt,dryDate(c,s.P[c.stage][c.g])-(s.age-dt)));
   if(!active)continue;
-  const next=clamp(c.progress+active/duration),a=memberForm(s,c),b=memberForm(s,c,next);
-  const mass=tissueMass;
-  const cost=Math.max(0,mass(b)-mass(a))*retainedMass(s,c,a)*.000003;
-  total+=cost;demand.push([c,next,cost])
+  const next=clamp(c.progress+active/duration),a=birthForm(s,c);
+  const start=massAt(c,a,u,c.progress),dim=c.dimScale??1;
+  const retained=cut?retainedMass(s,c,a):dim*dim*dim;
+  const cost=Math.max(0,massAt(c,a,u,next)-start)*retained*.000003;
+  total+=cost;demand.push({c,next,cost,start,retained,a,u})
  }
  const share=total?clamp(Math.min(s.carbon,s.water*2)/total):1;
  let paid=0;
- for(const [c,next,cost] of demand){
+ for(const {c,next,cost,start,retained,a,u} of demand){
   if(share===1||!cost){c.progress=next;paid+=cost;continue}
   if(!share)continue;
-  const start=tissueMass(memberForm(s,c)),scale=.000003*retainedMass(s,c,memberForm(s,c));
+  const scale=.000003*retained;
   let lo=c.progress,hi=next,charge=0;
   for(let i=0;i<38;i++){
-   const t=(lo+hi)/2,delta=Math.max(0,tissueMass(memberForm(s,c,t))-start)*scale;
+   const t=(lo+hi)/2,delta=Math.max(0,massAt(c,a,u,t)-start)*scale;
    if(delta<=cost*share){lo=t;charge=delta}else hi=t
   }
   c.progress=lo;paid+=charge
@@ -2225,7 +2286,7 @@ function expandMembers(s,dt){
 }
 function linkedRound(base,plan,target){
  const end=exactMinute(clock(target,base.P).age),last=target===plan.t,goal=last?plan:copy(plan);
- let cur={...base,members:copy(base.members),snips:{...base.snips},history:base.history.slice(),U:goal.U,g:goal.g,stage:goal.stage,dt:goal.dt,frac:0};
+ let cur={...base,members:goal.members,snips:{...base.snips},history:base.history.slice(),U:goal.U,g:goal.g,stage:goal.stage,dt:goal.dt,frac:0};
  if(base.t===0||base.stage!==goal.stage)cur.history.push([base.age,STAGES[goal.stage]]);
  const pending=goal.rings.filter(c=>c.issued===plan.t).flatMap(c=>!c.spreadTime?[c]:
   Array.from({length:c.n},(_,j)=>({...c,oneSlot:j,born:c.born+slotDelay(c,j),spreadTime:0,slotEnd:c.slotEnd==null?undefined:c.slotEnd+slotDelay(c,j),
@@ -2235,6 +2296,15 @@ function linkedRound(base,plan,target){
  const deadlines=new Map(goal.rings.map(c=>[c.org+'/'+c.id+'/'+c.serial,c.until]));
  for(const c of cur.members)if(!c.parent)c.until=Math.min(c.slotEnd!=null?c.until:Infinity,deadlines.get(c.org+'/'+c.id+'/'+c.serial)??c.until);
  const events=base.events.filter(e=>e.at>base.t&&e.at<=target+1e-10).map(e=>({...e,when:exactMinute(clock(e.at,base.P).age)})).sort((a,b)=>a.when-b.when);
+ const scratch=events.length?null:{};
+ const rows=new Map();
+ // Only cases with conflicting categories need a per-birth draw.
+ for(const stage of cur.P)for(const u of stage)if(u.rules)for(const pair of u.rules){
+  const [a,b]=pair.copies;
+  if(!a||!b||a.flag!==b.flag||sameCategories(a,b))rows.set(pair,resolveRule(pair,''))
+ }
+ const costs=cur.P.map(row=>row.map((u,g)=>g<3?0:partWork(u)/16));
+ const targets=new Map(cur.U.map(u=>[u.org,u]));
  let i=0,j=0,steps=0,work=0,origin=base,foodDays=0;
  function births(){const v=[];while(i<pending.length&&pending[i].born<=cur.age+EPS_TIME)v.push(pending[i++]);return v}
  // The private endpoint is only a structural forecast. Never import its balances.
@@ -2248,6 +2318,7 @@ function linkedRound(base,plan,target){
   let upcoming=plan.age;
   const consider=t=>{if(t>cur.age+EPS_TIME&&t<upcoming)upcoming=t};
   consider(pending[i]?.born);
+  const uncut=!Object.keys(cur.snips).length;
   for(const c of cur.members){
    consider(c.until);
    const form=cur.P[c.ps][c.pg];
@@ -2255,13 +2326,14 @@ function linkedRound(base,plan,target){
     const fill=form.fill||Math.max(1,Math.min(c.interval*1.5,form.age)),span=Math.min(fill,c.until-c.phaseAt,cur.dt);
     consider(c.phaseAt+.5*span);consider(c.phaseAt+fill)
    }
-   work+=activeRules(cur,c).length*2+geometryWork(cur,c)/16;
+   work+=(form.rules?.length||0)*2+costs[c.ps][c.pg];
    if(work>1500000){cur.limit='Local event capacity';return cur}
-   for(const pair of activeRules(cur,c)){
-    const row=resolveRule(pair,c.uid);
+   if(!form.rules)continue;
+   for(const pair of form.rules){
+    const row=rows.get(pair)??resolveRule(pair,c.uid);
     if(!row.enabled||row.signal||!form.active||row.action&&cutKeep(cur,c)<=birthForm(cur,c).stalk/100+1e-10)continue;
-    const target=cur.U.find(u=>u.org===row.target);
-    if(!target?.dimensions||(!row.action&&(!target.active||form.fan>=1||!supported(cur,c,row.unit,row.position/100)))||
+    const target=targets.get(row.target);
+    if(!target?.dimensions||(!row.action&&(!target.active||form.fan>=1||(!uncut||row.unit)&&!supported(cur,c,row.unit,row.position/100)))||
        (row.action&&(form.pairs!==target.pairs||form.fan>=1||target.fan>=1)))continue;
     const past=c.done[pair.key];
     if(past)consider(past.next);
@@ -2291,7 +2363,7 @@ function linkedRound(base,plan,target){
   develop(resourcesState,dt,!finish);
   foodDays+=resourcesState.balance.food*dt;
   expandMembers(resourcesState,dt);
-  const next=finish?goal:between(origin,goal,t);
+  const next=finish?goal:between(origin,goal,t,scratch);
   for(const key of ['members','snips','carbon','water','vigor','balance','injury','health','history','tissueCost','dead','death','lastCut','deathAt','deathIndex','endAge'])next[key]=resourcesState[key];
   cur=next;
   if(cur.dead)break;
@@ -2368,11 +2440,11 @@ function geometry(s,show=s.U.map(()=>true),threshold=0,write=null,only=0){
   const tone=new Map();let total=0;
   for(const c of s.members){
    if(!liveRing(s,c)||!liveSlot(s,c,c.slot)||c.parent&&!tone.has(c.parent))continue;
-   const u=memberForm(s,c),scale=(c.dimScale??1)*(s.nodes[c.id].siteScale??s.nodes[c.id].expansion??1);
+   const u=c.from?memberForm(s,c):birthForm(s,c),scale=(c.dimScale??1)*(s.nodes[c.id].siteScale??s.nodes[c.id].expansion??1);
    const fan=u.planeFan>0&&c.n>1&&(!c.along||c.parent);
    const size=(c.parent?(c.dimScale??1):scale)*(fan?1-(2*c.slot/(c.n-1)-1)**2*(u.edgeScale||0)*.01:1);
    const dry=Math.max(tone.get(c.parent)||0,tissueState(s,c,u,c.slot).dry);
-   const len=size*u.length,width=size*u.width*(1-dry*(u.fold||0)*.01);
+   const len=size*(c.from?u.length:u.length*c.progress),width=size*(c.from?u.width:u.width*c.progress)*(1-dry*(u.fold||0)*.01);
    if(!(len>0&&width>0))continue;
    tone.set(c.uid,dry);
    total+=len*width*(1-u.stalk*.01)*u.capture/100*(1-dry)*(s.axes[s.nodes[c.id].a].exposure??1);
@@ -2381,8 +2453,9 @@ function geometry(s,show=s.U.map(()=>true),threshold=0,write=null,only=0){
   return total
  }
  let projected=0,slot=0,subunit=0,form=null,plane=null;
- let ring=null;const frames=new Map(),contacts=[];
- const retained=(id,g,j,k)=>s.snips?.[organKey(birthId(ring,j),k)]??1;
+ let ring=null,slotBirth=null;const frames=new Map(),contacts=[];
+ const cut=!!s.snips&&Object.keys(s.snips).length>0;
+ const retained=(id,g,j,k)=>cut?s.snips[organKey(birthId(ring,j),k)]??1:1;
  const fraction=(keep,stalk)=>clamp((keep-stalk)/Math.max(.0001,1-stalk));
  const parts=[],visible=s.U.map(()=>0),rejected=s.U.map(()=>0);
  const land=uneven(s.w)?s.w:null;
@@ -2398,8 +2471,8 @@ function geometry(s,show=s.U.map(()=>true),threshold=0,write=null,only=0){
   if(weather&&g<=2){
    c=lerpc(c,[s.g.woodR??c[0],s.g.woodG??c[1],s.g.woodB??c[2]],weather)
   }
-  const p={a,b,r,q,g,c,id,land,flat,slot,subunit,form,plane,birth:ring?birthId(ring,slot):null,org:ring?.org??null};if(section)p.section=section;
-  const emit=z=>{if(write)write(z);else parts.push(z)};
+  const p={a,b,r,q,g,c,id,land,flat,slot,subunit,form,plane,birth:slotBirth,org:ring?.org??null};if(section)p.section=section;
+
   if(land&&g>2){
    // A chord between two free endpoints may still cut across a hill.
    // Split only surface contacts. This is the same centreline in both views.
@@ -2411,14 +2484,14 @@ function geometry(s,show=s.U.map(()=>true),threshold=0,write=null,only=0){
     let x=lift(a,0);
     for(let k=1;k<=steps;k++){
      const y=lift(lerp(a,b,k/steps),k);
-     emit({...p,a:x,b:y,r:mix(r,q,(k-1)/steps),q:mix(r,q,k/steps)});x=y
+     const piece={...p,a:x,b:y,r:mix(r,q,(k-1)/steps),q:mix(r,q,k/steps)};if(write)write(piece);else parts.push(piece);x=y
     }
     return
    }
   }
-  emit(p)
+  if(write)write(p);else parts.push(p)
  }
- if(!threshold)for(const m of s.nodes){
+ if(!threshold&&(show[1]||show[2]))for(const m of s.nodes){
   if(!m.id||!m.alive)continue;
   const axis=s.axes[m.a],p=s.nodes[m.parent],g=axis.type,u=s.U[g],pigment=s.P[m.stage][g];
   if(threshold||!show[g])continue;
@@ -2451,10 +2524,13 @@ function geometry(s,show=s.U.map(()=>true),threshold=0,write=null,only=0){
   rod(p.x,m.x,r*base,Math.max(0,m.r*boost),g,col,m.id);visible[g]++
  }
  plane=null;
+ // A single geometry pass reuses the angular profile, never a world-space pose.
+ const templates=new Map();
  function blade(m,u,g,pos,d,side,bend,len,w,col,stalk,index=0){
   subunit=index;
   const keep=retained(m.id,g,slot,index);
   if(keep<=0)return false;
+  if(threshold&&!s.linked)return true;
   const full=len,at=len*keep;
   const path=[[pos,0,0]];
   form=only?{path,fan:u.fan>=1,len,dir:d}:null;
@@ -2464,12 +2540,24 @@ function geometry(s,show=s.U.map(()=>true),threshold=0,write=null,only=0){
   // Sample both boundaries of a radial outline. Keep the notch frequency
   // synchronous with the lobe count instead of aliasing alternating tips.
   const N=u.fan>=1?Math.max(8,Math.ceil(u.lobes)*2):u.width*(index?u.size*.01:1)<.45&&!u.lobes&&!u.arc?2:Math.ceil(count),initial=u.base*.005*w;
+  // Altered or transitioning shapes use their own key. Bound the scratch
+  // table even if every organ has a different interpolated profile.
+  const key=[N,u.waist,u.base,u.endWidth,u.round,u.depth,u.lobes,u.arc].join('|');
+  let curve=templates.get(key);
+  if(!curve){
+   curve=new Float64Array((N+1)*4);
+   for(let j=0;j<=N;j++){
+    const k=j*4,t=j/N,wa=u.waist/100,x=t<wa?t/wa:(1-t)/(1-wa),base=(t<wa?u.base:u.endWidth)/100;
+    curve[k]=(base+(1-base)*Math.max(0,x)**(1.8-1.6*u.round/100))*(1-u.depth*.005*(1-Math.cos(2*PI*u.lobes*t)));
+    const ang=u.arc*RAD*t*.5;
+    curve[k+1]=Math.cos(ang);curve[k+2]=Math.sin(ang);curve[k+3]=ang?Math.sin(ang)/ang:1
+   }
+   if(templates.size<256)templates.set(key,curve)
+  }
   function sample(k){
-   const t=k/N,wa=u.waist/100,x=t<wa?t/wa:(1-t)/(1-wa),base=(t<wa?u.base:u.endWidth)/100;
-   const prof=(base+(1-base)*Math.max(0,x)**(1.8-1.6*u.round/100))*(1-u.depth*.005*(1-Math.cos(2*PI*u.lobes*t)));
-   const ang=u.arc*RAD*t*.5,v=ang?Math.sin(ang)/ang:1;
-   const center=plus(origin,mul(plus(mul(d,Math.cos(ang)),mul(bend,Math.sin(ang))),len*t*v));
-   return {t,center,width:w*.5*prof}
+   const t=k/N,i=k*4;
+   const center=plus(origin,mul(plus(mul(d,curve[i+1]),mul(bend,curve[i+2])),len*t*curve[i+3]));
+   return {t,center,width:w*.5*curve[i]}
   }
   const grounded=u.settle>0&&st>0&&u.thick>92&&u.fan<1&&!index&&!u.pairs;
   if(grounded){
@@ -2541,16 +2629,36 @@ function geometry(s,show=s.U.map(()=>true),threshold=0,write=null,only=0){
    const m=s.nodes[id],a=s.axes[m.a],u=s.linked?memberForm(s,c):birthForm(s,c);
    if(threshold&&!u.capture&&!s.linked)continue;
    ring=c;
+   // For an intact direct cohort on valid supports, attachment is guaranteed.
+   // Caps and injured tissue retain all geometric acceptance tests below.
+   const areaOnly=threshold&&!s.linked&&!cut&&!u.cap&&
+    (land||m.x[1]>=0&&s.nodes[m.parent].x[1]>=0);
    const key=placementKey(s,c);
    const parentTone=c.parent?frames.get(organKey(c.parent,c.unit))?.tone:null;
    const bornVary=k=>(noise(s,k)*2-1)*s.P[c.stage][0].noise/100;
    for(let j=c.slot??0;j<(s.linked?c.slot+1:n);j++){
-    slot=j;subunit=0;plane=null;
+    slot=j;subunit=0;plane=null;if(!threshold)slotBirth=birthId(ring,j);
     const keep=retained(m.id,g,j,0);
     if(keep<=0||!liveSlot(s,c,j))continue;
     const tissue=tissueState(s,c,u,j),dry=Math.max(tissue.dry,parentTone?.dry||0);
     const f=s.linked?1:clamp(tissue.growth/(u.fill||Math.max(1,Math.min(c.interval*1.5,u.age))));
     if(f===0)continue;
+    const fan=u.planeFan>0&&n>1&&(!c.along||c.parent);
+    const offsetFan=fan?2*j/(n-1)-1:0;
+    let extent=c.parent||u.cap?1:m.siteScale??m.expansion??1;
+    const stop=dryDate(c,u,j);
+    if(!c.parent&&stop<m.completeAt&&s.age>stop&&stop>m.born){
+     const prog=s.P[m.stage][0];
+     extent=Math.min(extent,growthPortion({age:m.born,w:s.w},{g:prog,age:m.completeAt},stop))
+    }
+    const scale=(1-offsetFan**2*(u.edgeScale||0)*.01)*extent*f*(c.dimScale??((c.parent?1:(1-(u.reduction||0)*.01*clamp((100*(m.siteAt??m.at)/Math.max(.001,c.goal)-u.start)/Math.max(.01,u.end-u.start))))*(1+.11*bornVary(key+'size'+j))));
+    const len=u.length*scale,w=u.width*scale*(1-dry*(u.fold||0)*.01),pairs=discrete(u.pairs,key+j);
+    if(!(len>0&&w>0))continue;
+    if(areaOnly){
+     const area=pairs?1:fraction(1,u.stalk/100);
+     projected+=len*w*(1-u.stalk*.01)*u.capture/100*area*(1-dry)*(a.exposure??1);
+     continue
+    }
     const green=s.linked?memberColor(s,c):color(u,tissue.growth);
     const dryTone=[u.d0??parentTone?.rgb[0]??s.P[c.stage][0].woodR??green[0],u.d1??parentTone?.rgb[1]??s.P[c.stage][0].woodG??green[1],u.d2??parentTone?.rgb[2]??s.P[c.stage][0].woodB??green[2]];
     const col=dry?lerpc(green,dryTone,dry):green;
@@ -2575,8 +2683,6 @@ function geometry(s,show=s.U.map(()=>true),threshold=0,write=null,only=0){
      const h=Math.max(0,clearance(s.w,host?.seat??m.x)-(c.along||0)*.01*m.len);
      if(h<dist*1.1)pitch=Math.min(pitch,90+Math.asin(clamp(h/dist)) / RAD-Math.max(0,u.arc)*.55-angle(pole,UP)-2);
     }
-    const fan=u.planeFan>0&&n>1&&(!c.along||host);
-    const offsetFan=fan?2*j/(n-1)-1:0;
     const radial=daughter(pole,ref,90,fan?c.azimuth:phi),theta=clamp(pitch,0,180)*RAD;
     let side=unit(cross(pole,radial));
     let d=unit(plus(mul(pole,Math.cos(theta)),mul(radial,Math.sin(theta))));
@@ -2615,15 +2721,6 @@ function geometry(s,show=s.U.map(()=>true),threshold=0,write=null,only=0){
     }
     if(u.cap&&a.endPlane&&gapToWound(a,m,seat))continue;
     if(land||(host?.center??base)[1]>=0)seat[1]=Math.max(floorAt(seat),seat[1]);
-    let extent=host||u.cap?1:m.siteScale??m.expansion??1;
-    const stop=dryDate(c,u,j);
-    if(!host&&stop<m.completeAt&&s.age>stop&&stop>m.born){
-     const prog=s.P[m.stage][0];
-     extent=Math.min(extent,growthPortion({age:m.born,w:s.w},{g:prog,age:m.completeAt},stop))
-    }
-    const scale=(1-offsetFan**2*(u.edgeScale||0)*.01)*extent*f*(c.dimScale??((host?1:(1-(u.reduction||0)*.01*clamp((100*(m.siteAt??m.at)/Math.max(.001,c.goal)-u.start)/Math.max(.01,u.end-u.start))))*(1+.11*bornVary(key+'size'+j))));
-    const len=u.length*scale,w=u.width*scale*(1-dry*(u.fold||0)*.01),pairs=discrete(u.pairs,key+j);
-    if(!(len>0&&w>0))continue;
     let ok=false;
     if(pairs){
      const ribEnd=plus(seat,mul(d,len*(1-u.size*.005)));
@@ -3088,9 +3185,11 @@ function frame(items,v){
 // Display-only surface samples for distant, very large grids during
 // motion. Coordinates always refer to real cells in the original grid.
 // Sample offsets are stable across angles, frames and camera direction.
-const surfaceBuffers=new WeakMap();
+// Keep at most one pair of motion buffers independent of the full-grid LRU.
+// Weak keys never pin an evicted plant. Older pairs drop only derived data.
+const surfaceBuffers=new WeakMap(),surfaceQueue=[];
 function motionSurface(grid){
- let data=surfaceBuffers.get(grid);
+ let data=surfaceBuffers.get(grid)?.data;
  if(data)return data;
  let pool=0;
  for(const t of grid.chunks){
@@ -3125,13 +3224,18 @@ function motionSurface(grid){
    base+=n
   }
  }
- surfaceBuffers.set(grid,data);return data
+ if(surfaceQueue.length===2)surfaceQueue.shift().data=null;
+ const slot={data};surfaceQueue.push(slot);surfaceBuffers.set(grid,slot);return data
 }
 function matchesPart(p,selected){return typeof selected==='string'?p.birth===selected:p.id===selected}
-function paintGrid(ctx,grid,W,H,ids,right,down,eye,px,ox,oy,selected,outlines=true,motion=false,veil=0,haze=null,land=null){
+// The depth plane is private to the synchronous paint operation. Pick arrays
+// are deliberately caller-owned so an old pointer cannot see the next frame.
+let depthScratch;
+function paintGrid(ctx,grid,W,H,ids,right,down,eye,px,ox,oy,selected,outlines=true,motion=false,veil=0,haze=null,land=null,depthOut=null){
  const samples=ids.samples,owners=ids.owner=new Uint32Array(ids.length);
  const {chunks,palette}=grid,img=ctx.getImageData(0,0,W,H),data=img.data;
- const depth=new Float32Array(W*H);depth.fill(-Infinity);
+ if(!depthOut&&depthScratch?.length!==W*H)depthScratch=new Float32Array(W*H);
+ const depth=depthOut||depthScratch;depth.fill(-Infinity);
  const rx=right[0],rz=right[2],dx=down[0],dy=down[1],dz=down[2],ex=eye[0],ey=eye[1],ez=eye[2];
  const sx=rx*px,sy=dx*px,ww=(Math.abs(rx)+Math.abs(rz))*.5*px,hh=(Math.abs(dx)+Math.abs(dy)+Math.abs(dz))*.5*px;
  const mask=(ex>1e-10?2:ex< -1e-10?1:0)|(ey>1e-10?8:ey< -1e-10?4:0)|(ez>1e-10?32:ez< -1e-10?16:0);
@@ -3787,6 +3891,216 @@ function draw(board,it,v,box,selected=-1){
  return ids
 }
 
+// Game-side adapter. The caller owns spatial queries and the simulation clock.
+// Only exact copies share a timeline. Dormant groups catch up by replaying
+// each intervening production when queried, including intervening event dates.
+function createGrove({cm=1,resident=32}={}){
+ if(!finite(cm,1,100)||!Number.isInteger(resident)||resident<1)throw Error('Check grid size and resident group count.');
+ const plants=new Map(),groups=new Map(),hot=new Map();
+ let displayed=new Map(),failures=new Map();
+ let generation=0,serial=0,gridBuilds=0,timelineBuilds=0,reads=0,evictions=0;
+ function lookup(id){
+  const tree=plants.get(id);if(!tree)throw Error('Unknown plant ID.');return tree
+ }
+ function position(pos){
+  if(!Array.isArray(pos)||pos.length!==3||![0,1,2].every(k=>Number.isFinite(pos[k])))throw Error('Use three finite coordinates in cm.');
+  return pos.slice()
+ }
+ function drop(id){
+  const a=plants.get(id);if(!a)return false;
+  generation++;plants.delete(id);
+  if(!--a.group.refs){
+   hot.delete(a.group);displayed.delete(a.group);failures.delete(a.group);
+   if(a.group.key!=null)groups.delete(a.group.key)
+  }
+  return true
+ }
+ function place(id,p,pos=[0,0,0],born=0){
+  if(arguments.length>4)throw Error('Apply dated events with intervene.');
+  put(id,p,pos,born,[])
+ }
+ function put(id,p,pos,born,events){
+  if(!(typeof id==='string'||Number.isSafeInteger(id))||!Number.isFinite(born)||!Array.isArray(events))throw Error('Check plant ID, sowing day and event list.');
+  const at=position(pos);
+  // Registration is infrequent. Retain the full input as key to avoid a hash
+  // collision. An intervention always forks an independent history.
+  const key=events.length?null:born+'|'+wire(p);
+  let group=key==null?null:groups.get(key);
+  if(!group){
+   if(key==null)validate(p);
+   group={key,p:copy(p),events:copy(events),born,refs:0};
+   if(key!=null)groups.set(key,group)
+  }
+  group.refs++;drop(id);generation++;plants.set(id,{group,at})
+ }
+ function repeat(id,source,pos){
+  if(!(typeof id==='string'||Number.isSafeInteger(id)))throw Error('Check plant ID.');
+  const {group}=lookup(source),at=position(pos);group.refs++;drop(id);generation++;plants.set(id,{group,at})
+ }
+ function date(group,day){
+  if(!Number.isFinite(day)||!Number.isFinite(day-group.born))throw Error('Choose a finite world day.');
+  return day-group.born
+ }
+ function sample(group,age){
+  let a=hot.get(group);hot.delete(group);
+  // Visible groups also retain the production boundary. Otherwise the
+  // next day could restart every tree from seed when the scene exceeds
+  // the offscreen cache budget. Do not retain the old projected state.
+  if(!a&&displayed.has(group))a={timeline:displayed.get(group).timeline};
+  if(!a){a={timeline:createTimeline(group.p,group.events)};timelineBuilds++}
+  hot.set(group,a);
+  if(hot.size>resident){hot.delete(hot.keys().next().value);evictions++}
+  if(a.age!==age){
+   const state=a.timeline.at(age);
+   if(state.limit)throw Error('Plant capacity reached · '+state.limit);
+   a.state=state;a.age=age;a.grid=null;reads++
+  }
+  return a
+ }
+ function snapshot(id,day){
+  const {group}=lookup(id),age=date(group,day);
+  return age<0?null:copy(sample(group,age).state)
+ }
+ function intervene(id,day,event){
+  const {group,at}=lookup(id),age=date(group,day);
+  if(age<0)throw Error('Cannot intervene before sowing.');
+  const s=sample(group,age).state;
+  if(group.events.some(e=>e.at>s.t))throw Error("Apply interventions in chronological order.");
+  if(s.dead||!event||!['snip','bruise','cut','injure','signal'].includes(event.kind)||event.at!==s.t)throw Error('Use a living plant and an event from its current snapshot.');
+  const e=event;
+  const fail=()=>{throw Error('This event does not match the current specimen.')};
+  if(e.kind==='snip'){
+   const m=s.nodes[e.id];
+   if(!Number.isInteger(e.id)||!e.id||!m?.alive||e.axis!==m.a||!Number.isInteger(e.g)||e.g<1||e.g>=s.U.length||
+      !finite(e.keep,0,1)||e.age!==s.age||typeof e.name!=='string')fail();
+   position(e.point);
+   if(e.g<=2){
+    if(e.g!==s.axes[m.a].type||e.point.some((v,i)=>Math.abs(v-mix(s.nodes[m.parent].x[i],m.x[i],e.keep))>1e-6))fail()
+   }else{
+    if(!Number.isInteger(e.slot)||e.slot<0||!Number.isInteger(e.subunit)||e.subunit<0||
+       !e.birth||e.org!==s.U[e.g].org||e.keep>cutKeep(s,{uid:e.birth},e.subunit))fail();
+    const pick=cutEvent(s,e);
+    if(pick.birth!==e.birth)fail()
+   }
+  }else if(e.kind==='signal'){
+   signalEvent(s,e.birth,e.signal);
+   if(!Number.isInteger(e.signal))fail()
+  }else{
+   const legacy=e.kind!=='bruise',axis=legacy?e.id:e.axis;
+   if(legacy&&!Number.isInteger(s.t)||!Number.isInteger(axis)||!s.axes[axis]?.alive||!s.axes[axis].rank)fail()
+  }
+  put(id,group.p,at,group.born,[...group.events,event])
+ }
+ function prepareGroup(group,age,retain,failed){
+  const prior=failures.get(group);
+  if(prior?.age===age){failed.set(group,prior);return {error:prior.error}}
+  try{
+   let item=displayed.get(group);
+   if(!item||item.age!==age){
+    const a=sample(group,age);
+    if(!a.grid){
+     a.grid=voxelize(put=>{geometry(a.state,undefined,0,put)},cm);
+     while(a.grid.counts.length<a.state.U.length)a.grid.counts.push(0);
+     a.revision=++serial;gridBuilds++
+    }
+    item={grid:a.grid,revision:a.revision,age,timeline:a.timeline}
+   }
+   retain.set(group,item);
+   const grid=item.grid;
+   // The full ownership grid stays private. Copy the native compact span
+   // buffers only on a new upload, never for camera or position changes.
+   return {revision:item.revision,cm,blocks:grid.total,
+    upload(){const {cells,runs,...raw}=grid;return copy(raw)}}
+  }catch(e){
+   const error=String(e?.message||e);
+   // Only repeatable capacity failures can be reused. A transient failure
+   // (for example allocation pressure) should be retried on the next request.
+   if(/^(Plant capacity reached · |Voxel work capacity reached\.)/.test(error))failed.set(group,{age,error});
+   return {error}
+  }
+ }
+ // Use this iterator on a worker. Yield each ready group in the caller's
+ // priority order. A newer request or edit invalidates unfinished work.
+ function stream(day,ids=plants.keys()){
+  if(!Number.isFinite(day))throw Error('Invalid world day.');
+  return deliver(day,ids,++generation)
+ }
+ function* deliver(day,ids,token){
+  const packets=new Map(),seen=new Set(),retain=new Map(),failed=new Map();
+  function check(){if(token!==generation)throw Error('Grove request superseded. Discard its pending batches.')}
+  check();
+  for(const id of ids){
+   if(seen.has(id))continue;
+   seen.add(id);
+   const {group,at}=lookup(id),age=date(group,day);if(age<0)continue;
+   let b=packets.get(group);
+   if(!b){b={ids:[],offsets:[],age};packets.set(group,b)}
+   b.ids.push(id);b.offsets.push(...at)
+  }
+  for(const [group,b] of packets){
+   check();
+   const batch=prepareGroup(group,b.age,retain,failed);
+   batch.ids=b.ids;batch.offsets=Float64Array.from(b.offsets);
+   yield batch
+  }
+  check();displayed=retain;failures=failed
+ }
+ function frame(day,ids){return Array.from(stream(day,ids))}
+ return {place,repeat,remove:drop,move:(id,pos)=>{lookup(id).at=position(pos);generation++},snapshot,intervene,frame,stream,
+  stats:()=>({plants:plants.size,visibleGroups:displayed.size,resident:hot.size,gridBuilds,timelineBuilds,reads,evictions})}
+}
+
+// A depth-bearing orthographic view of an exact grid, generated once per
+// revision, orientation and zoom. This diagnostic snaps collar translations
+// to the screen pixel, leaving the underlying simulation and grids unchanged.
+function projectStand(grid,rotation,scale,outlines=false){
+ if(!Number.isFinite(rotation?.yaw)||!Number.isFinite(rotation?.pitch))throw Error('Choose a finite camera orientation.');
+ const {right,down,eye}=camera(rotation),px=scale*grid.cm;
+ if(!(px>0&&Number.isFinite(px)))throw Error('Invalid grove scale.');
+ let left=0,top=0,rightEdge=0,bottom=0;
+ for(const chunk of grid.chunks){
+  const [l,r]=extent(chunk,right),[t,b]=extent(chunk,down);
+  left=Math.min(left,l);rightEdge=Math.max(rightEdge,r);top=Math.min(top,t);bottom=Math.max(bottom,b)
+ }
+ const ox=Math.ceil(-left*px)+2,oy=Math.ceil(-top*px)+2;
+ const w=ox+Math.ceil(rightEdge*px)+2,h=oy+Math.ceil(bottom*px)+2;
+ if(!(w*h<=4200000))throw Error('Reduce the grove preview scale.');
+ const data=new Uint8ClampedArray(w*h*4),ids=new Int32Array(w*h),depth=new Float32Array(w*h);
+ const ctx={getImageData(){return {data}},putImageData(){}};
+ paintGrid(ctx,grid,w,h,ids,right,down,eye,px,ox,oy,-1,outlines,false,0,null,null,depth);
+ const rgba=new Uint32Array(data.buffer);
+ let count=0;
+ for(let i=0;i<depth.length;i++)if(depth[i]!==-Infinity)count++;
+ const x=new Int32Array(count),y=new Int32Array(count),z=new Float64Array(count),color=new Uint32Array(count);
+ for(let i=0,j=0;i<depth.length;i++)if(depth[i]!==-Infinity){
+  x[j]=i%w-ox;y[j]=Math.floor(i/w)-oy;z[j]=depth[i]*grid.cm;
+  data[4*i+3]=255;color[j++]=rgba[i]
+ }
+ return {x,y,z,color,w,h,ox,oy}
+}
+function drawStand(frame,width,height,stamp,origins,depth=null){
+ if(!Number.isSafeInteger(width)||!Number.isSafeInteger(height)||width<1||height<1||
+    !ArrayBuffer.isView(frame)||frame.byteOffset%4||frame.byteLength<4*width*height)throw Error('Invalid grove pixel buffer.');
+ depth??=new Float64Array(width*height).fill(-Infinity);
+ if(!(depth instanceof Float64Array)||depth.length!==width*height||depth.buffer===frame.buffer)throw Error('Invalid grove depth plane.');
+ const pixels=new Uint32Array(frame.buffer,frame.byteOffset,width*height);
+
+ const {x,y,z,color,w,h,ox,oy}=stamp;
+ let drawn=0;
+ for(const [a,b,d] of origins){
+  const u=Math.round(a),v=Math.round(b);
+  if(u-ox>=width||u+w-ox<=0||v-oy>=height||v+h-oy<=0)continue;
+  drawn++;
+  for(let j=0;j<x.length;j++){
+   const X=x[j]+u,Y=y[j]+v;
+   if(X<0||Y<0||X>=width||Y>=height)continue;
+   const k=Y*width+X,D=d+z[j];
+   if(D>depth[k]){depth[k]=D;pixels[k]=color[j]}
+  }
+ }
+ return drawn
+}
+
 const starters=[];
 // A v6 genome contains no inherited program identifiers. Only explicit
 // selection of a source permits linking those legacy slots to a founder.
@@ -3901,6 +4215,10 @@ function visible(state){
 }
 // The same offline core runs in a worker or synchronously if a browser
 // disallows local workers. Only completed immutable grids enter the cache.
+function renderState(s){
+ const {history,trace,events,word,seats,balance,lastCut,...visibleState}=s;
+ return visibleState
+}
 function computeGrid({state,flags,cm,band},progress){
  let geo,n=0;
  const masked=state.linked&&flags.slice(3).includes(false)&&flags.slice(3).some(Boolean);
@@ -3982,12 +4300,12 @@ function sameRestingPlant(a,b,flags){
   if(!m.alive)continue;
   if(m.r!==n.r||m.len!==n.len||m.expansion!==n.expansion||m.x.some((v,i)=>v!==n.x[i]))return false;
   const ax=a.axes[m.a],bx=b.axes[m.a];
-  if(ax.tip!==bx.tip||ax.len!==bx.len)return false;
+  if((ax.bare!=null)!==(bx.bare!=null)||ax.tip!==bx.tip||ax.len!==bx.len)return false;
   if(flags[ax.type]&&!equalColour(a.P[m.stage][ax.type],a.age-m.born,b.age-n.born))return false;
  }
  if(a.rings.length!==b.rings.length)return false;
  for(let i=0;i<a.rings.length;i++){
-  const c=a.rings[i],d=b.rings[i];if(!flags[c.g])continue;
+  const c=a.rings[i],d=b.rings[i];if(!flags[c.g]&&!flags[d.g])continue;
   if(c.org!==d.org||c.id!==d.id||c.serial!==d.serial||c.born!==d.born||liveRing(a,c)!==liveRing(b,d))return false;
   if(!liveRing(a,c))continue;
   const u=birthForm(a,c);
@@ -4014,7 +4332,7 @@ function rebuild(){
   }
   const obj={s:state,settings,grid:null,geo:{visible:state.U.map(()=>0)}};
   let req=queue.find(a=>a.key===key);
-  if(!req){req={key,targets:[],data:{state,flags,cm}};queue.push(req)}
+  if(!req){req={key,targets:[],data:{state:renderState(state),flags,cm}};queue.push(req)}
   req.targets.push(obj);return obj
  }
  model=prepare(s,p,events,model);
@@ -4294,15 +4612,16 @@ function seek(t,auto=false,moving=false){
  if(!timelineCache)timelineCache=createTimeline(p,events);
  const token=++seeking,cache=timelineCache;
  t=Math.max(0,t);
+ let preview,clipped;
  function advance(){
   if(token!==seeking)return;
   const deadline=Date.now()+32;
   let progress=cache.warm(t,deadline),total=t;
   if(progress==null&&reference){
    reference.cache??=createTimeline(reference.p,reference.events);
-   let preview=cache.read(t);
-   if(preview.dead&&preview.age>preview.endAge&&!$('keepClock').checked)preview=cache.at(preview.endAge);
-   total=stepMinutes?afterIndex(reference.cache.P,preview.age):preview.t;
+   preview??=cache.read(t);
+   const target=preview.dead&&preview.age>preview.endAge&&!$('keepClock').checked?(clipped??=cache.at(preview.endAge)):preview;
+   total=stepMinutes?afterIndex(reference.cache.P,target.age):target.t;
    progress=reference.cache.warm(total,deadline)
   }
   if(progress!=null){
@@ -4314,7 +4633,7 @@ function seek(t,auto=false,moving=false){
  // Keep short interactive jumps synchronous for callers which edit at this age.
  if(t>64||reference&&stepMinutes)advance();else finish();
  function finish(){
- s=cache.read(t);
+ s=preview??cache.read(t);
  if(s.dead&&s.age>s.endAge&&!$('keepClock').checked)s=cache.at(s.endAge);
 
  observed=moving?stepReading(previous,s):null;
@@ -4417,7 +4736,9 @@ function cutHere(hit){
  const e=cutEvent(s,hit);
  stop();armCut(false);
  addIntervention(e);s.events=events;
- if(s.linked)s=createTimeline(p,events).read(s.t);else{sever(s,e);if(s.dead)s=remains(s,s.t)}timelineCache=observed=null;runs=null;selected=-1;selectedBirth=null;
+ if(s.linked){timelineCache=createTimeline(p,events);s=timelineCache.read(s.t)}
+ else{timelineCache=null;sever(s,e);if(s.dead)s=remains(s,s.t)}
+ observed=null;runs=null;selected=-1;selectedBirth=null;
  if(s.dead)Object.assign(view,{dx:0,dy:0,zoom:1,focus:null});
  rebuild()
 }
@@ -4461,7 +4782,7 @@ window.addEventListener?.('blur',()=>{drag=null;orbitTime=null;redraw()});
 new ResizeObserver(()=>{if(s)redraw()}).observe($('scene'));
 let showInputs=false,showGroups=false;
 function summary(){
- side.append(title(s.dead?'Retained structure':'Live plant'),note(starters[idx]?.short||'Custom diploid growth program'),row(button('Edit traits',()=>switchTab(1),'primary'),button('Mutate or cross',()=>switchTab(3))));
+ side.append(title(s.dead?'Retained structure':'Live plant'),note(starters[idx]?.short||'Custom diploid growth program'),row(button('Edit traits',()=>switchTab(1),'primary'),button('Mutate or cross',()=>switchTab(3)),button('Grove test',groveTest)));
  const atlas=starters[idx]?.study;
  if(atlas&&!lineage){
   const stops=el('div','row');
@@ -4627,14 +4948,14 @@ function editor(){
   if(!o)return;
   status.replaceChildren();
   for(const [k,name] of ['Seedling','Juvenile','Adult'].entries()){
-   const u=program(draft,k)[group];
+   const u=expressOrgan(draft,k,o);
    const state=u.active?'On':u.init>=.5?'Incomplete':'Off';
    const b=button(name+' · '+state,()=>{editStage=k;editor()},k===editStage?'on':'flat');
    b.title='Initiation in '+STAGES[k];status.append(b)
   }
  }
  if(o){
-  const at=draft.organs.indexOf(o),u=program(draft,editStage)[group],card=el('div','organCard');
+  const at=draft.organs.indexOf(o),u=(o?expressOrgan(draft,editStage,o):program(draft,editStage)[group]),card=el('div','organCard');
   const label=el('input');label.type='text';label.value=o.name;label.maxLength=44;label.placeholder='Optional name';
   label.setAttribute('aria-label','Organ name');
   label.oninput=()=>{o.name=label.value.slice(0,44);choose.children[3+at].textContent=programTag(o)};
@@ -4675,7 +4996,7 @@ function editor(){
    result.replaceChildren(el('div','label','Expressed value'),el('strong','big',+selectedValue.toFixed(7)+unit),small(!a||!b?'Single inherited copy':a[1]===b[1]?circular(f)?'Equal dominance · shorter arc midpoint':'Equal dominance · arithmetic mean':(a[1]==='D'?'A1':'A2')+' is dominant'));
    if(f.key==='life')result.append(small(editStage!==2?'Only expressed in the adult stage.':selectedValue?'Finite adult lifespan':'Open-ended adult lifespan'));
    if(f.key==='turn'){
-    const u=program(draft,editStage)[group],n=group<3?u.copies:u.count;
+    const u=(o?expressOrgan(draft,editStage,o):program(draft,editStage)[group]),n=group<3?u.copies:u.count;
     if(n>1&&Number.isInteger(n)&&!(group>=3&&u.along>0&&!(u.direct<.5))){
      const gap=360/n,rem=selectedValue%gap,shift=+Math.min(rem,gap-rem).toFixed(7);
      result.append(small('For full groups of '+n+', '+(shift===0?'the directions repeat.':'each direction is '+shift+'° from the nearest previous one.')))
@@ -4704,7 +5025,7 @@ function editor(){
  tools.append(row(from,button('Copy entire stage',()=>{for(const h of draft.chromosomes)h[editStage]=copy(h[+from.value]);editor()})));
  tools.append(row(button(group===0?'Fill standard pairs':'Fill missing pairs',()=>{for(const h of all)if(!h.optional&&!Object.hasOwn(active,h.id))setPair(draft,editStage,h,h.value);editor()}),button('Clear set',()=>{for(const h of all)erase(draft,editStage,h.id);if(o)for(const r of rulePairs(draft,editStage,o))removeRule(draft,editStage,o,r.key);editor()})));
  if(group>0){
-  const u=program(draft,editStage)[group],colors=[];
+  const u=(o?expressOrgan(draft,editStage,o):program(draft,editStage)[group]),colors=[];
   for(const [prefix,name] of [['c','New pigment'],['m','Mature pigment']]){
    const picker=el('input');picker.type='color';picker.value='#'+[0,1,2].map(j=>Math.round(u[prefix+j]).toString(16).padStart(2,'0')).join('');
    picker.onchange=()=>{picker.value.slice(1).match(/../g).forEach((v,j)=>setPair(draft,editStage,all.find(h=>h.key===prefix+j),parseInt(v,16)));editor()};
@@ -4931,8 +5252,8 @@ function ruleSentence(p,k,row){
  return (row.enabled?'':'Off · ')+(row.signal?signalName(row.signal)+' · ':'')+(row.window?row.start+'–'+(row.start+row.window)+' h':row.start?'From '+row.start+' h':'After entry')+(row.reserve?' · reserve ≥ '+row.reserve+'%':'')+' · '+action+'.'
 }
 function incoming(p,o){
- const rows=[];
- for(const a of p.organs)if(a!==o)for(let k=0;k<3;k++)for(const r of rulePairs(p,k,a))
+ const rows=[],indexes=p.chromosomes[0].map(ruleIndex);
+ for(const a of p.organs)if(a!==o)for(let k=0;k<3;k++)for(const r of indexedPairs(p,k,a,indexes[k]))
   if(r.copies.some(x=>x?.target===o.key))rows.push(programTag(a)+' · '+STAGES[k]);
  return rows.length?'Incoming links will go dormant. '+[...new Set(rows)].join(', ')+'.':'No other programs link to this target.'
 }
@@ -4999,7 +5320,7 @@ function editRule(p,k,o,pair){
   if(!options.some(a=>a[0]===x.target))options.unshift([x.target,'Missing · '+x.target]);
   content.append(text,preview,twos(dropdown('enabled',[[1,'On'],[0,'Off']]),field('Dominance',select([['D','Dominant'],['R','Recessive']],x.flag,v=>x.flag=v))),
    twos(dropdown('action',[[0,'Attach'],[1,'Change phase']],true),dropdown('target',options,true)));
-  const target=program(p,k).find(a=>a.org===x.target);
+  const dest=p.organs.find(o=>o.key===x.target),target=dest&&expressOrgan(p,k,dest);
   if(!target)content.append(note('This target is missing. The link stays dormant until that key returns.'));
   else if(x.action&&!target.dimensions)content.append(note('Set both dimensions on one chromosome of the target.'));
   else if(!x.action&&!target.active)content.append(note('Initiation is off or dimensions are incomplete on the target.'));
@@ -5157,13 +5478,76 @@ function batch(panel){
 }
 click('compare',()=>{stop();reference=reference?null:displayRef(lineage?.source||snapshot());rebuild()});
 
+// A repeatable load test of the active plant, including its current cuts and
+// visibility. No extra simulation clocks are attached to a visual copy.
+function groveTest(){
+ if(!view.voxel||!model?.grid||building||!model.grid.total)return message('Choose Voxel view and wait for a visible plant.');
+ const grid=model.grid;
+ const board=el('canvas'),W=1120,H=564;
+ board.width=W;board.height=H;
+ Object.assign(board.style,{width:'100%',height:'auto',minHeight:'0',cursor:'default',touchAction:'auto',borderRadius:'12px'});
+ board.setAttribute('aria-label','Repeated plants with depth-tested overlapping crowns');
+ const ctx=board.getContext('2d'),metric=note(''),timing=small('');
+ const count=select([1,3,5,8,10,16].map(k=>[k,k*k+' plant'+(k>1?'s':'')]),5,project);
+ let spacing=1,heading=24,stamp,pose,pixelScale,coords,basis;
+ const range=(label,v,min,max,write)=>{
+  const e=el('input');e.type='range';e.min=min;e.max=max;e.step=1;e.value=v;e.setAttribute('aria-label',label);
+  e.oninput=safe(()=>write(+e.value));return e
+ };
+ const angle=range('Camera angle',heading,0,90,x=>{heading=x;project()});
+ const gap=range('Plant spacing',100,38,120,x=>{spacing=x/100;layout()});
+ let radius=0,base=0,tip=0;
+ for(const t of grid.chunks){
+  const x=Math.max(Math.abs(t.left),Math.abs(t.right))+.5;
+  const z=Math.max(Math.abs(16*t.k+t.near),Math.abs(16*t.k+t.far))+.5;
+  radius=Math.max(radius,Math.hypot(x,z));tip=Math.max(tip,16*t.j+t.high+1);base=Math.min(base,16*t.j+t.low)
+ }
+ const extentY=(tip-base)*grid.cm,diameter=2*radius*grid.cm;
+ let projectionMs=0;
+ function project(){
+  const n=+count.value;
+  pose={yaw:heading,pitch:26};basis=camera(pose);
+  const reach=diameter*(1+1.2*(n-1)*Math.SQRT2);
+  pixelScale=Math.min(.94*W/reach,.93*H/(extentY+reach*.44));
+  const start=performance.now();
+  stamp=projectStand(grid,pose,pixelScale,view.outlines);
+  projectionMs=performance.now()-start;
+  layout()
+ }
+ function layout(){
+  const n=+count.value,mid=(n-1)/2;
+  const start=performance.now(),image=ctx.createImageData(W,H),v=image.data;
+  for(let y=0;y<H;y++){
+   const k=y/H;for(let i=y*W*4;i<(y+1)*W*4;i+=4){
+    v[i]=228-k*41;v[i+1]=241-k*31;v[i+2]=239-k*63;v[i+3]=255
+   }
+  }
+  coords=[];
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+   const [x,y,z]=basis.project([(i-mid)*diameter*spacing,-(tip+base)*.5*grid.cm,(j-mid)*diameter*spacing]);
+   coords.push([W/2+x*pixelScale,H/2+y*pixelScale,z])
+  }
+  const visible=drawStand(v,W,H,stamp,coords);
+  ctx.putImageData(image,0,0);
+  const elapsed=performance.now()-start;
+  metric.textContent=visible+(visible===1?' copy · ':' copies · ')+grid.cm+' cm · '+(grid.total*n*n).toLocaleString()+' blocks represented by one grid of '+grid.total.toLocaleString();
+  timing.textContent='Project once · '+projectionMs.toFixed(1)+' ms    /    Layout and draw · '+elapsed.toFixed(1)+' ms    /    '+heading+'° · '+Math.round(spacing*100)+'% spacing';
+ }
+ dialog('Grove test · '+p.name,
+  small('This test repeats the current voxel model. It includes the parts you have left visible. Change spacing to reuse the projection. Change camera angle to rebuild it.'),
+  row(field('Copies',count),field('Camera angle',angle),field('Spacing',gap),button('Draw again',layout)),
+  board,metric,timing,
+  small('Each copy shares one age, shape and habitat. Positions snap to screen pixels. Crowns may overlap in this display test. Timings exclude growth, voxel building and browser presentation.'));
+ project()
+}
+
 function saveFile(filename,data){
  const b=data instanceof Blob?data:new Blob([data],{type:'application/json'});
  const a=el('a');a.download=filename;a.href=URL.createObjectURL(b);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),8000)
 }
 const olderNotice='Older genomes keep their numbers. Divergence now turns once per group and angle pairs use circular averaging. Branches, roots and organs can grow in different directions.';
 function paste(asPollen=false){
- const text=el('textarea');text.placeholder='Paste a Wildstead 8.3 or earlier v8, v7 or v6 JSON genome';
+ const text=el('textarea');text.placeholder='Paste a Wildstead v8, v7 or v6 JSON genome';
  const source=select([[-1,'Separate family · recommended'],...starters.slice(0,10).map((e,i)=>[i,e.name])],-1,()=>{});
  const legacy=el('details');legacy.append(el('summary','','Importing an older v6 genome?'),field('Original starter, if known',source),small('Only link to a starter if this is its descendant. Otherwise identical old chromosomes form their own family. Save once as v8.3 to keep the new identities.'));
  const use=t=>{
@@ -5272,7 +5656,8 @@ click('guide',()=>dialog('Field guide',
  el('p','','The clock tracks simulated age. Plant shows the current conditions. Round mean covers the current production period. Step mean covers the time between your last two step positions. The model averages the light and temperature responses separately over that interval, including full days and years. A midnight reading can follow a bright day. Use Growth inputs in the Growth tab to check how well these conditions suit the plant. A plant tolerant of the full temperature range may grow unchanged. To see cold stress, try maize starting in midwinter.'),
  title('Run an experiment'),el('p','','Compare pins a reference. Change the habitat or edit traits and apply. Calendar mode aligns both plants by elapsed age. Growth interval mode aligns their developmental progress. A stopped plant stays at its last age. Inspect lets you prune or injure an axis. Use the production history to see which tips extended and when new buds appeared.'),
  title('Inheritance and selection'),el('p','','In Breed, choose cloning or a pollen parent. Each gamete crosses over between shared base traits or whole organ programs. Only shared base pairs pass. Missing organ copies are silent. Mutations can affect values and dominance flags. Failed offspring remain inspectable. Only surviving, productive adults with resource supply qualify for selection. Seeds are a reproductive proxy. The game population and pollination are outside this model.'),
- title('Saving a plant'),el('p','','Save and Copy genome include both chromosomes, the habitat and the developmental seed. Opening a genome regrows it from the start. Cuts, camera position and family history are session data. Version 8.3 keeps older trait values but applies group rotation and circular averaging. Check the resulting shape after import. For old v6 files, opening directly uses a separate family derived from both chromosomes. Paste allows an explicit link to an original starter.'),
+ title('Grove test'),el('p','','In Voxel view, choose Growth and open Grove test. It pauses playback and displays up to 256 copies of the current model, including its cuts and visible parts. Change spacing to move the copies. Change camera angle to compute a new projection. The timings measure this display test only. Distinct genomes and ages each need their own growth calculations.'),
+ title('Saving a plant'),el('p','','Save and Copy genome include both chromosomes, the habitat and the developmental seed. Opening a genome regrows it from the start. Cuts, camera position and family history are session data. Work Bench 8.4 writes the same genome format as 8.3. It keeps older trait values but applies group rotation and circular averaging. Check the resulting shape after import. For old v6 files, opening directly uses a separate family derived from both chromosomes. Paste allows an explicit link to an original starter.'),
  title('Model limits'),el('p','','This simulation approximates reserves, root supply, tissue clearance, lifespan and growth. After the adult checkpoint, eligible leading axes keep extending and side shoots take turns on a schedule set by Late branch interval (six by default). Annual windows use the fixed calendar. Winter temperature can slow growth but does not reschedule the calendar or change daylight length. Living organs retain birth settings through stage changes. Mature axes accumulate extension before adding new nodes. The axis and internode budgets stop further additions at capacity and show a warning while the clock continues. The 1 cm minimum can obscure tiny seedlings or individual needles. Budgets include 128 programs, 35,000 direct sites including those left empty, 35,000 rings, 95,000 direct organs, 12,000 living linked organs, 820,000 estimated segments, 1,600 axes and 16,384 internodes. Large plants can take longer and need more memory. The renderer keeps your block size throughout.')));
 boot(starters[0].p,0);
 
